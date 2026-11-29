@@ -1,36 +1,33 @@
 import { NextResponse } from "next/server";
-import { requireDoc2PostdocUser } from "../../../lib/doc2postdoc/server";
-import { mintLinkToken } from "../../../lib/eyewee-link/token";
+import { requireAcceptedMember } from "@/lib/d2p/member";
+import { eyeweeUrl, linkConfigured, mintLinkToken, STATE_PATTERN } from "@/lib/eyewee/link";
 
-// Entry point for "Connect your PostdocWorks account" in eyewee. Visiting this while logged into
-// postdocworks mints a short-lived token for the current user and sends them straight back to
-// eyewee's callback with it -- postdocworks never shares a password or session cookie with
-// eyewee, just a one-time, 5-minute-lived proof of "this is user X."
-export async function GET(request: Request) {
-  const { user } = await requireDoc2PostdocUser();
-  const eyeweeAppUrl = process.env.EYEWEE_APP_URL;
-
-  if (!eyeweeAppUrl) {
-    return NextResponse.json({ error: "EYEWEE_APP_URL is not configured on postdocworks." }, { status: 500 });
+// The consent form on /connect/eyewee posts here. Only a same-site POST can create a token.
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) {
+    return NextResponse.json({ error: "This request did not come from Doc2Postdoc." }, { status: 403 });
   }
+  const form = await request.formData();
+  const choice = form.get("choice") === "connect" ? "connect" : "not_now";
+  const member = await requireAcceptedMember();
+  if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
+  const { data: profile } = await member.supabase.from("doc2postdoc_profiles").select("role, stage_code").eq("id", member.user.id).single();
+  if (!profile) return NextResponse.json({ error: "Please try again in a moment." }, { status: 503 });
+  if (profile.role === "faculty" && profile.stage_code === "faculty") return NextResponse.json({ error: "eyewee is not on for faculty accounts yet." }, { status: 403 });
 
-  if (!user) {
-    // Not logged in here -- send them to the Doc2Postdoc app (same origin) to sign in first.
-    // Simplest "come back when you're signed in" entry point for now; clicking the eyewee
-    // "Connect" link again afterward completes it.
-    return NextResponse.redirect(new URL("/doc2postdoc", request.url));
-  }
+  // "Store the choice with a date." Nothing is sent to eyewee unless the latest choice is Connect.
+  const saved = await member.supabase.rpc("d2p_eyewee_choose", { choice });
+  if (saved.error) return NextResponse.json({ error: "Your choice could not be saved. Please try again." }, { status: 503 });
+  if (choice === "not_now") return NextResponse.redirect(new URL("/dashboard/eyewee", origin), 303);
 
-  let token: string;
-  try {
-    token = mintLinkToken(user.id);
-  } catch {
-    // Most likely EYEWEE_POSTDOCWORKS_LINK_SECRET missing/misnamed in this app's env -- surface
-    // that clearly instead of crashing with a bare 500.
-    return NextResponse.json({ error: "EYEWEE_POSTDOCWORKS_LINK_SECRET is not configured on postdocworks." }, { status: 500 });
-  }
-
-  const callbackUrl = new URL("/api/postdocworks/callback", eyeweeAppUrl);
-  callbackUrl.searchParams.set("token", token);
-  return NextResponse.redirect(callbackUrl);
+  if (!linkConfigured()) return NextResponse.json({ error: "The eyewee connection is not set up yet." }, { status: 503 });
+  const state = String(form.get("state") || "");
+  if (!STATE_PATTERN.test(state)) return NextResponse.json({ error: "Start the connection again from eyewee." }, { status: 400 });
+  const callback = new URL("/api/doc2postdoc/callback", eyeweeUrl());
+  callback.searchParams.set("token", mintLinkToken(member.user.id, state));
+  const response = NextResponse.redirect(callback, 303);
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
 }

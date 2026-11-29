@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/d2p/rateLimit";
 import { NextResponse } from "next/server";
 
 // USPTO retired the keyless PatentsView/TSDR endpoints in favor of the
@@ -8,6 +9,8 @@ import { NextResponse } from "next/server";
 const numberPattern = /^[A-Za-z0-9,./-]{5,20}$/;
 
 export async function GET(request: Request) {
+  const limited = await tooMany(request, "lookup", 60, 600);
+  if (limited) return limited;
   const number = new URL(request.url).searchParams.get("number")?.trim() || "";
   if (!numberPattern.test(number)) {
     return NextResponse.json({ status: "invalid", message: "Enter a valid US patent number." }, { status: 400 });

@@ -1,3 +1,5 @@
+import { authorsFromPubmedXml, nameAmongAuthors } from "./authorMatch";
+
 const orcidPattern = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
 const pmidPattern = /^\d{4,9}$/;
 
@@ -54,5 +56,19 @@ export async function verifyPubmedLive(pmid: string): Promise<LiveCheckResult> {
     return { status: "valid", title: entry.title, journal: entry.fulljournalname };
   } catch {
     return { status: "unavailable", message: "PubMed lookup is temporarily unavailable." };
+  }
+}
+
+export type AuthorCheck = "match" | "no_match" | "unavailable";
+
+/** Is this person one of the paper's authors? "unavailable" means PubMed could not be read, not "no". */
+export async function pubmedAuthorCheck(pmid: string, name: string): Promise<AuthorCheck> {
+  if (!pmidPattern.test(pmid)) return "no_match";
+  try {
+    const response = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=${pmid}`, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return "unavailable";
+    return nameAmongAuthors(name, authorsFromPubmedXml(await response.text())) ? "match" : "no_match";
+  } catch {
+    return "unavailable";
   }
 }

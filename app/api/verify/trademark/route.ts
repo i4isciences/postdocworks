@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/d2p/rateLimit";
 import { NextResponse } from "next/server";
 
 // See app/api/verify/patent/route.ts — USPTO's public TSDR trademark status
@@ -7,6 +8,8 @@ import { NextResponse } from "next/server";
 const numberPattern = /^\d{6,9}$/;
 
 export async function GET(request: Request) {
+  const limited = await tooMany(request, "lookup", 60, 600);
+  if (limited) return limited;
   const number = new URL(request.url).searchParams.get("number")?.trim() || "";
   if (!numberPattern.test(number)) {
     return NextResponse.json({ status: "invalid", message: "Enter a valid USPTO serial or registration number (6-9 digits)." }, { status: 400 });

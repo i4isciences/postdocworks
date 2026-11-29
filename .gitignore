@@ -42,3 +42,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Confidential design sources (I4I Sciences IP). Keep out of git so they are never deployed.
+/public/*.pptx
+/public/*.pdf
+/public/Dashboard_*.png
+
+# Private: Ran's emails, the legal pack and the consent build spec. This repository is public; never commit these.
+/docs/KN_Emails_*.docx
+/docs/README_for_KN.txt
+/docs/html/
+/docs/word/
+
+# Local only. The eyewee script holds private eyewee code, the lock script describes a gap that is still open,
+# and the reference notes list open decisions. This repository is public.
+/supabase/apply-live*.sql
+/supabase/after-deploy/
+/docs/doc2postdoc-spec.md

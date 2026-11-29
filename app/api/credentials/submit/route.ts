@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
-import { createDoc2PostdocServerClient, createDoc2PostdocEmailClient } from "../../../../lib/doc2postdoc/server";
-import { verifyOrcidLive, verifyPubmedLive } from "../../../../lib/credentials/liveVerify";
+import { pubmedAuthorCheck, verifyOrcidLive, verifyPubmedLive } from "../../../../lib/credentials/liveVerify";
+import { adminClient } from "@/lib/d2p/admin";
+import { sendAuthEmail } from "@/lib/d2p/authEmail";
+import { keepSignupPhone } from "@/lib/d2p/signupDetails";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/d2p/legal";
+import { isProfileLink, PROFILE_SITES, type ProfileSite } from "@/lib/d2p/profileLinks";
+import { tooMany } from "@/lib/d2p/rateLimit";
+import { claimForBrowser } from "@/lib/d2p/signupClaim";
+import { createDoc2PostdocServerClient } from "../../../../lib/doc2postdoc/server";
+import { after } from "next/server";
+import { sendPendingEndorserEmail } from "@/lib/d2p/endorser";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d\s-]{7,20}$/;
 const orcidPattern = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
 const pmidPattern = /^\d{4,9}$/;
 const relationships = new Set(["pi", "coauthor", "committee"]);
+// the one required role question
+const ROLES = new Set(["phd_student", "postdoc", "faculty"]);
 
 function str(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string" ? value.trim().slice(0, 500) : "";
 }
 
 function isValidUrl(value: string) {
@@ -22,124 +33,125 @@ function isValidUrl(value: string) {
   }
 }
 
-function computeScore(fields: {
-  fullName: string; email: string;
-  publicationVerified: boolean;
-  linkedin: string; scholar: string; researchgate: string;
-  endorserName: string; endorserEmail: string;
-  patents: string[]; trademarks: string[];
-}) {
-  const hasDetails = Boolean(fields.fullName && fields.email);
-  const hasLinks = Boolean(fields.linkedin || fields.scholar || fields.researchgate);
-  const hasEndorsement = Boolean(fields.endorserName && fields.endorserEmail);
-  const hasIp = fields.patents.length > 0 || fields.trademarks.length > 0;
-  const complete = [hasDetails, fields.publicationVerified, hasLinks, hasEndorsement, hasIp].filter(Boolean).length;
-  return Math.round((complete / 5) * 100);
-}
+const numbers = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length >= 5).map((item) => item.trim().slice(0, 40)).slice(0, 20) : [];
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as Record<string, unknown>;
-    const fullName = str(body.fullName);
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== "object") return NextResponse.json({ error: "Please fill in the form and try again." }, { status: 400 });
+    const fullName = str(body.fullName).slice(0, 160);
     const email = str(body.email).toLowerCase();
     const phone = str(body.phone);
-    const orcid = str(body.orcid);
-    const pmid = str(body.pmid);
-    const dissertationLink = str(body.dissertationLink);
-    const abstractLink = str(body.abstractLink);
-    const linkedin = str(body.linkedin);
-    const scholar = str(body.scholar);
-    const researchgate = str(body.researchgate);
-    const endorserName = str(body.endorserName);
-    const endorserEmail = str(body.endorserEmail).toLowerCase();
-    const endorserPhone = str(body.endorserPhone);
+    const role = str(body.role);
+    const noPublication = body.noPublication === true;
+    const orcid = noPublication ? "" : str(body.orcid);
+    const pmid = noPublication ? "" : str(body.pmid);
+    const thesisLink = noPublication ? str(body.thesisLink) : "";
+    const conferenceLink = noPublication ? str(body.conferenceLink) : "";
+    const links: Record<ProfileSite, string> = { linkedin: str(body.linkedin), scholar: str(body.scholar), researchgate: str(body.researchgate) };
+    const faculty = role === "faculty";
+    const endorserName = faculty ? "" : str(body.endorserName).slice(0, 160);
+    const endorserEmail = faculty ? "" : str(body.endorserEmail).toLowerCase();
+    const endorserPhone = faculty ? "" : str(body.endorserPhone);
     const endorserRelationship = relationships.has(str(body.endorserRelationship)) ? str(body.endorserRelationship) : "pi";
-    const patents = Array.isArray(body.patents) ? body.patents.filter((p): p is string => typeof p === "string" && p.trim().length >= 5).map((p) => p.trim()) : [];
-    const trademarks = Array.isArray(body.trademarks) ? body.trademarks.filter((t): t is string => typeof t === "string" && t.trim().length >= 5).map((t) => t.trim()) : [];
-    const termsAccepted = body.termsAccepted === true;
-    const doc2postdocRole = body.doc2postdocRole === "doc" || body.doc2postdocRole === "postdoc" ? body.doc2postdocRole : "";
+    const patents = numbers(body.patents);
+    const trademarks = numbers(body.trademarks);
 
     const errors: string[] = [];
     if (fullName.length < 2) errors.push("Enter your full name.");
-    if (!termsAccepted) errors.push("You must agree to the Terms of Service and Privacy Policy to continue.");
+    if (!ROLES.has(role)) errors.push("Choose your role: PhD student, Postdoc or Faculty.");
+    if (body.accepted !== true) errors.push("Tick the box to confirm you are 18 or older and agree to the Terms of Use and the Privacy Policy.");
     if (!emailPattern.test(email)) errors.push("Enter a valid email address.");
     if (phone && !phonePattern.test(phone)) errors.push("Enter a valid phone number.");
     if (orcid && !orcidPattern.test(orcid)) errors.push("Enter a valid ORCID iD.");
     if (pmid && !pmidPattern.test(pmid)) errors.push("Enter a valid PubMed ID.");
-    if (!isValidUrl(dissertationLink)) errors.push("Enter a valid dissertation/thesis link.");
-    if (!isValidUrl(abstractLink)) errors.push("Enter a valid abstract/poster link.");
-    if (!isValidUrl(linkedin)) errors.push("Enter a valid LinkedIn link.");
-    if (!isValidUrl(scholar)) errors.push("Enter a valid Google Scholar link.");
-    if (!isValidUrl(researchgate)) errors.push("Enter a valid ResearchGate link.");
+    if (!isValidUrl(thesisLink)) errors.push("Enter a valid thesis link.");
+    if (!isValidUrl(conferenceLink)) errors.push("Enter a valid conference link.");
+    for (const [site, value] of Object.entries(links) as [ProfileSite, string][]) {
+      if (value && !isProfileLink(site, value)) errors.push(`The ${PROFILE_SITES[site].label} link must be a ${PROFILE_SITES[site].domain} address.`);
+    }
     if (Boolean(endorserName) !== Boolean(endorserEmail)) errors.push("Provide both the endorser's name and email, or leave both blank.");
     if (endorserEmail && !emailPattern.test(endorserEmail)) errors.push("Enter a valid endorser email address.");
+    if (endorserEmail && endorserEmail === email) errors.push("Your endorser must be another person.");
     if (endorserPhone && !phonePattern.test(endorserPhone)) errors.push("Enter a valid endorser phone number.");
     if (errors.length) return NextResponse.json({ error: errors[0] }, { status: 400 });
+
+    const limited = await tooMany(request, "signup", 10, 3600, { value: email, max: 5 });
+    if (limited) return limited;
+
+    // Only the server can save a sign-up form, and the database creates no account without one.
+    const admin = adminClient();
+    if (!admin) {
+      console.error("Sign-up is not configured: SUPABASE_SECRET_KEY is missing.");
+      return NextResponse.json({ error: "Sign-up is not available right now. Please try again later." }, { status: 503 });
+    }
 
     const [orcidResult, pmidResult] = await Promise.all([
       orcid ? verifyOrcidLive(orcid) : Promise.resolve(null),
       pmid ? verifyPubmedLive(pmid) : Promise.resolve(null),
     ]);
-    if (orcidResult && orcidResult.status !== "valid") {
-      return NextResponse.json({ error: orcidResult.status === "not_found" ? "We could not find an ORCID record for that iD. Double-check it or clear the field and try again." : "We could not verify that ORCID iD right now. Please try again." }, { status: 400 });
+    if (orcidResult?.status === "not_found") {
+      return NextResponse.json({ error: "We could not find an ORCID record for that iD. Check it, or clear the field." }, { status: 400 });
     }
-    if (pmidResult && pmidResult.status !== "valid") {
-      return NextResponse.json({ error: pmidResult.status === "not_found" ? "We could not find a PubMed publication for that ID. Double-check it or clear the field and try again." : "We could not verify that PubMed ID right now. Please try again." }, { status: 400 });
+    if (pmidResult?.status === "not_found") {
+      return NextResponse.json({ error: "We could not find a PubMed publication for that ID. Check it, or clear the field." }, { status: 400 });
     }
-    const orcidVerified = orcidResult?.status === "valid";
-    const pmidVerified = pmidResult?.status === "valid";
+    // A lookup that is down never blocks joining: the member just isn't Verified until it is checked.
+    const authorCheck = pmid ? await pubmedAuthorCheck(pmid, fullName) : null;
 
-    const score = computeScore({ fullName, email, publicationVerified: orcidVerified && pmidVerified, linkedin, scholar, researchgate, endorserName, endorserEmail, patents, trademarks });
-    if (score < 60) return NextResponse.json({ error: "Complete at least 60% of your credential sections before continuing." }, { status: 400 });
-
-    const supabase = await createDoc2PostdocServerClient();
-
-    const { error: insertError } = await supabase.from("credential_applications").insert({
+    const { data: saved, error: insertError } = await admin.from("credential_applications").insert({
+      claim_hash: await claimForBrowser(),
       full_name: fullName,
       email,
       phone,
+      member_role: role,
+      no_publication: noPublication,
       orcid,
-      orcid_verified: orcidVerified,
+      orcid_verified: false,
       pmid,
-      pmid_verified: pmidVerified,
-      dissertation_link: dissertationLink,
-      abstract_link: abstractLink,
-      linkedin,
-      scholar,
-      researchgate,
+      pmid_verified: pmidResult?.status === "valid",
+      pmid_author_match: authorCheck === "match",
+      dissertation_link: thesisLink,
+      abstract_link: conferenceLink,
+      linkedin: links.linkedin,
+      scholar: links.scholar,
+      researchgate: links.researchgate,
       endorser_name: endorserName,
       endorser_email: endorserEmail,
       endorser_phone: endorserPhone,
       endorser_relationship: endorserRelationship,
       patents,
       trademarks,
-      completeness_score: score,
+      terms_version: TERMS_VERSION,
+      privacy_version: PRIVACY_VERSION,
+      age_confirmed: true,
       terms_accepted_at: new Date().toISOString(),
-    });
+    }).select("id").single();
     if (insertError) throw insertError;
 
-    if (doc2postdocRole) {
-      const { error: signupInsertError } = await supabase.from("doc2postdoc_signups").insert({
-        full_name: fullName,
-        email,
-        signup_role: doc2postdocRole,
-        terms_accepted_at: new Date().toISOString(),
-      });
-      if (signupInsertError) throw signupInsertError;
+    // A signed-in owner finishing an interrupted sign-up: the address is already confirmed, so apply it now.
+    const session = await createDoc2PostdocServerClient();
+    const { data: { user } } = await session.auth.getUser();
+    if (user && user.email?.toLowerCase() === email) {
+      const { data: pending } = await session.rpc("d2p_signup_pending");
+      if (pending === true) {
+        const { error } = await admin.rpc("d2p_finish_signup", { member: user.id, form_id: saved.id });
+        if (error) throw error;
+        await keepSignupPhone(user.id);
+        after(() => sendPendingEndorserEmail(user.id).catch((problem) => console.error("Endorser email failed", problem)));
+        return NextResponse.json({ success: true, finished: true });
+      }
     }
 
-    const origin = new URL(request.url).origin;
-    const redirectPath = doc2postdocRole ? "/verify-credential?kind=doc2postdoc" : "/verify-credential";
-    const emailClient = createDoc2PostdocEmailClient();
-    const { error: otpError } = await emailClient.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: `${origin}${redirectPath}`, shouldCreateUser: true, data: { display_name: fullName } },
-    });
-    if (otpError) throw otpError;
+    const mail = await sendAuthEmail(email, "signin", fullName);
+    if (!mail.ok) {
+      return NextResponse.json({ error: "Your form is saved, but we could not send the confirmation email. Please try again in a few minutes." }, { status: 503 });
+    }
 
-    return NextResponse.json({ success: true, score });
+    return NextResponse.json({ success: true, pubmed: authorCheck });
   } catch (error) {
-    console.error("Credential submission failed", error);
-    return NextResponse.json({ error: "We could not save your credentials. Please try again." }, { status: 500 });
+    console.error("Sign-up failed", error);
+    return NextResponse.json({ error: "We could not save your sign-up. Please try again." }, { status: 500 });
   }
 }

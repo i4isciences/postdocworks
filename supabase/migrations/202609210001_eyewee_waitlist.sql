@@ -1,5 +1,5 @@
--- Early-access waitlist for the PostdocWorks/eyewee/Doc2Postdoc landing page. Public, anonymous
--- insert only (no accounts exist in this app) -- same pattern as postdocworks' own
+-- Early-access waitlist for the eyewee/Doc2Postdoc landing page. Public, anonymous
+-- insert only (no accounts exist in this app) -- same pattern as the original
 -- `registrations` table (202609140001_public_registrations.sql): RLS enabled, insert-only policy
 -- for anon, no select/update/delete exposed to the client.
 
