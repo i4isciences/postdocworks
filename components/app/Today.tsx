@@ -106,7 +106,7 @@ export function Today() {
         <section className="hero">
           <p className="eyebrow gold">Welcome · Step 1 of 2 · Takes a minute</p>
           <h2>Link your ORCID to start your profile</h2>
-          <p>Linking ORCID shows your ORCID iD on your profile and unlocks matching. No ORCID? Add a PubMed ID, or your name and workplace. Those members show as Unverified until checked.</p>
+          <p>Linking ORCID shows your ORCID iD on your profile. No ORCID? Add a PubMed ID, or your name and workplace. Those members show as Unverified until checked.</p>
           <p className="actions">
             <Link className="btn" href="/dashboard/profile#identity">Link ORCID</Link>
             <Link className="btn ghost" href="/dashboard/profile#identity">Use PubMed ID</Link>
