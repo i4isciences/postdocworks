@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const { supabase, user } = await requireDoc2PostdocUser();
   if (user) {
     const { data: profile } = await supabase.from("doc2postdoc_profiles").select("role, stage_code").eq("id", user.id).single();
-    if (profile?.role === "faculty" && profile.stage_code === "faculty") return NextResponse.redirect(new URL("/dashboard/eyewee", request.url));
+    if (profile?.role === "faculty" || profile?.stage_code === "faculty") return NextResponse.redirect(new URL("/dashboard/eyewee", request.url));
   }
   const to = request.nextUrl.searchParams.get("to") || "chat";
   const target = new URL(Object.hasOwn(DESTINATIONS, to) ? DESTINATIONS[to] : DESTINATIONS.chat, base);

@@ -16,7 +16,9 @@ export default async function ConnectEyeweePage({ searchParams }: { searchParams
   const { data: accepted } = await supabase.rpc("d2p_my_acceptance");
   if (accepted !== true) redirect(`/accept?next=${encodeURIComponent(valid ? `/connect/eyewee?state=${state}` : "/dashboard/eyewee")}`);
   const { data: profile } = await supabase.from("doc2postdoc_profiles").select("role, stage_code").eq("id", user.id).single();
-  const faculty = profile?.role === "faculty" && profile.stage_code === "faculty";
+  const faculty = profile?.role === "faculty" || profile?.stage_code === "faculty";
+  // Off until Ranjit writes "go". The database enforces it; anything but a clear yes counts as off.
+  const open = (await supabase.rpc("d2p_eyewee_connect_open")).data === true;
 
   return (
     <main className="auth-page">
@@ -24,7 +26,9 @@ export default async function ConnectEyeweePage({ searchParams }: { searchParams
         <Logo />
         <h1>{CONNECT_EYEWEE.title}</h1>
         {faculty ? (
-          <p>eyewee is not on for faculty accounts yet.</p>
+          <p>Coming soon: eyewee is not on for faculty accounts yet.</p>
+        ) : !open ? (
+          <p>Connecting to eyewee is not on yet.</p>
         ) : !linkConfigured() ? (
           <p>The eyewee connection is not set up yet.</p>
         ) : !valid ? (
@@ -32,7 +36,7 @@ export default async function ConnectEyeweePage({ searchParams }: { searchParams
         ) : (
           <>
             <p>You are signed in as <strong>{user.email}</strong>. Continue only if you started this yourself, just now.</p>
-            {/* Item 19, word for word */}
+            {/* Item 19, word for word: lib/d2p/legal.ts */}
             <div className="share-list"><p>{CONNECT_EYEWEE.body}</p></div>
             <form method="post" action="/api/eyewee-link" className="field">
               <input type="hidden" name="state" value={state} />

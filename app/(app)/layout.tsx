@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./app.css";
 import "./forms.css";
+import "./mobile.css";
 
 // The dashboard design is set in Inter. next/font serves it from this site.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });

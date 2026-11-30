@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
-import { AIRPORT_NAMES, MEMBER_PRICE, SAY_HELLO, SERVICES } from "@/lib/d2p/config";
+import { AIRPORT_NAMES, SAY_HELLO, SERVICES } from "@/lib/d2p/config";
 import { isFaculty, memberLabel, rpc, useMe } from "./data";
 import { askEyeweeHref } from "./eyeweeLinks";
 import { dayLabel } from "./ui";
@@ -106,7 +106,7 @@ export function Today() {
         <section className="hero">
           <p className="eyebrow gold">Welcome · Step 1 of 2 · Takes a minute</p>
           <h2>Link your ORCID to start your profile</h2>
-          <p>It confirms who you are and unlocks matching. No ORCID? Add a PubMed ID, or your name and workplace. Those members show as Unverified until checked.</p>
+          <p>Linking ORCID shows your ORCID iD on your profile and unlocks matching. No ORCID? Add a PubMed ID, or your name and workplace. Those members show as Unverified until checked.</p>
           <p className="actions">
             <Link className="btn" href="/dashboard/profile#identity">Link ORCID</Link>
             <Link className="btn ghost" href="/dashboard/profile#identity">Use PubMed ID</Link>
@@ -153,7 +153,7 @@ export function Today() {
 
       <div className="plan-strip">
         <p><strong>Plan: {me.profile.plan === "member" ? "Member" : "Free"}</strong> <span className="muted">· free to join, match, ring and use eyewee within a limit</span></p>
-        <Link href="/dashboard/plan">Member {MEMBER_PRICE} · unlocks contact exchange</Link>
+        <Link href="/dashboard/plan">Member plan · $5 a month, opens later. No payment is taken during testing.</Link>
       </div>
 
       <div className="services">

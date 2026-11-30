@@ -1,0 +1,225 @@
+/* Phones. One spacing scale for the whole dashboard, so every screen breathes the same way:
+   page edge 16 (20 from 400 wide) · between cards 16 · between sections 28 · inside a card 20.
+   Text is never under 12px, and anything you tap is at least 44px tall. Desktop is not changed by this file. */
+@media (max-width: 760px) {
+  :root { --edge: 16px; --gap: 16px; --section: 28px; --pad: 20px; --radius: 16px; --tap: 44px; --bar: 68px; --shadow: 0 1px 2px rgba(16, 32, 72, .05), 0 6px 18px rgba(16, 32, 72, .05); }
+
+  body { font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .app .main { padding: 0 var(--edge) calc(var(--bar) + env(safe-area-inset-bottom) + 32px); }
+
+  /* ---- top bar: brand on the left, actions on the right; it stays in view ---- */
+  .app .topbar { position: sticky; top: 0; z-index: 35; gap: 8px; min-height: 64px; margin: 0 calc(-1 * var(--edge)) var(--gap); padding: 10px var(--edge); background: var(--card); border-bottom: 1px solid var(--line); }
+  .app .bar-logo { display: inline-flex; align-items: center; margin-right: auto; min-height: var(--tap); }
+  .app .bar-logo .brand-logo img { width: 112px; height: auto; }
+  .app .search { flex: 0 0 var(--tap); width: var(--tap); height: var(--tap); padding: 0; justify-content: center; border-radius: 12px; color: var(--heading); }
+  .app .search > span, .app .search kbd { display: none; }
+  .app .search .ico { display: block; width: 20px; height: 20px; }
+  .app .topbar .icon-btn, .app .topbar .user-btn { display: grid; width: var(--tap); height: var(--tap); border-radius: 12px; font-size: 16px; }
+  .app .topbar .user-btn { border-radius: 50%; font-size: 14px; }
+  .app .popover { right: var(--edge); top: 60px; width: min(320px, calc(100vw - 2 * var(--edge))); padding: 8px; border-radius: var(--radius); }
+  .app .popover a, .app .popover button, .app .popover p { min-height: var(--tap); align-content: center; padding: 10px 12px; }
+
+  /* ---- member ID: a quiet card on Today only (it is also on "Me") ---- */
+  .app .id-card { display: none; }
+  .app.on-today .id-card { display: grid; gap: 2px; margin: 0 0 var(--section); padding: 14px var(--pad); background: var(--card); color: var(--heading); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+  .app .id-card span { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+
+  /* ---- type ---- */
+  .app .content h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; }
+  .app .content h2 { font-size: 18px; line-height: 1.35; margin: 0 0 8px; }
+  .app .content h3 { font-size: 15.5px; line-height: 1.4; }
+  .app .content > h2 { margin: var(--section) 0 12px; }
+  .app .content p { margin: 8px 0; }
+  .app .small, .app .rail .fine { font-size: 13px; line-height: 1.55; }
+  .app .eyebrow, .app .rail .panel .eyebrow, .app .stat .eyebrow, .app .peer .step-head .eyebrow, .app .hero .eyebrow { font-size: 12px; line-height: 1.4; letter-spacing: .08em; }
+  .app .chip, .app .greet .chip, .app .peer .chip { font-size: 12px; line-height: 1.5; padding: 4px 11px; }
+  .app .chips { gap: 8px; }
+
+  /* ---- page headings ---- */
+  .app .page-head, .app .step-head, .app .peer .step-head, .app .greet { margin: 8px 0 var(--section); }
+  .app .page-head p, .app .greet p, .app .peer .step-head p.muted { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+  .app .greet h1 { gap: 10px 12px; font-size: 24px; line-height: 1.25; }
+  .app .eyewee-head { gap: 16px; }
+  .app .eyewee-head .eye { width: 64px; height: auto; flex-shrink: 0; }
+  .app .peer .steps { margin-top: 16px; gap: 5px; }
+  .app .peer .steps i { height: 6px; }
+
+  /* ---- one card style ---- */
+  .app .panel, .app .rail .panel, .app .peer .panel, .app .person, .app .peer-person, .app .inset, .app .landra-banner, .app .choose { padding: var(--pad); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .app .panel, .app .peer .panel, .app .person, .app .peer-person, .app .landra-banner { margin: 0 0 var(--gap); }
+  .app .inset { margin: 14px 0; box-shadow: none; }
+  .app .panel .panel { box-shadow: none; }
+  .app .panel.highlight { border-width: 2px; }
+  .app .two, .app .three, .app .peer .two, .app .peer .three { grid-template-columns: 1fr; gap: var(--gap); margin: 0 0 var(--gap); }
+  .app .two > .panel, .app .three > .panel, .app .peer .two > .panel { margin: 0; }
+  .app .content .two > .link-card { min-height: 0; padding: var(--pad); font-size: 14.5px; line-height: 1.55; }
+  .app .two > .link-card strong, .app .link-card strong { font-size: 16px; line-height: 1.4; margin-bottom: 6px; }
+  .app .note, .app .peer-note { padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; margin: 0 0 var(--gap) !important; }
+
+  /* ---- buttons, choices and form boxes ---- */
+  .app .btn, .app .peer .btn, .app .peer .stack .btn, .app .peer .rides .btn, .app .peer-do .btn, .app .peer .peer-answer .btn, .app .hero .actions .btn, .app .ask-bar .btn { height: auto !important; min-height: var(--tap); padding: 11px 18px !important; border-radius: 12px; font-size: 15px !important; line-height: 1.3; text-align: center; }
+  .app .btn.small { font-size: 14px !important; padding: 10px 14px !important; }
+  .app .btn:disabled { background: var(--soft); border-color: var(--line); color: var(--muted); opacity: 1; }
+  .app .actions, .app .peer .actions { gap: 12px; margin: 18px 0 0; }
+  .app .panel > .btn, .app .peer .panel > .btn { margin-top: 8px; }
+  .app .field, .app .peer .field { gap: 6px; margin: 0 0 var(--gap); }
+  .app .field-label, .app .peer .field-label { font-size: 13.5px; line-height: 1.4; }
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), .app select, .app .peer input:not([type="checkbox"]), .app .peer select { height: 48px; padding: 0 14px; border-radius: 12px; }
+  .app textarea { min-height: 96px; padding: 12px 14px; border-radius: 12px; }
+  .app .pills, .app .peer .pills { gap: 10px; margin: 4px 0 0; }
+  .app .pill, .app .peer .pill { height: auto; min-height: var(--tap); padding: 10px 16px; font-size: 14px; line-height: 1.3; }
+  .app .peer button.chip, .app button.chip { min-height: var(--tap); padding: 0 16px; font-size: 14px; }
+  .app .peer .addon { min-height: var(--tap); padding: 0 4px; }
+  .app .check, .app .peer .check { align-items: flex-start; gap: 12px; min-height: var(--tap); padding: 10px 0; font-size: 15px; line-height: 1.5; }
+  .app .check input { width: 22px; height: 22px; margin-top: 1px; }
+  .app .link, .app .link-danger, .app .peer .link, .app .peer-back .link, .app .help-lines summary { min-height: var(--tap); min-width: var(--tap); font-size: 14px; }
+  .app .card-link { min-height: var(--tap); font-size: inherit; }
+  .app .panel fieldset { margin: 16px 0; }
+
+  .app .two > .field, .app .three > .field { margin: 0; }
+
+  /* ---- Today ---- */
+  .app .content > .greet { order: -4; }
+  .app .content > .hero { order: -3; }
+  .app .content > .stats { order: -2; }
+  .app .content > .plan-strip { order: 1; }
+  .app .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 var(--section); }
+  .app .stat { min-height: 0; padding: 16px; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .app .stat strong { font-size: 22px; line-height: 1.3; margin-top: 8px; }
+  .app .stat i { height: 6px; margin: 8px 0 10px; }
+  .app .stat .small { font-size: 12.5px; line-height: 1.45; }
+  .app .stat .eyebrow { margin: 0; }
+  .app .hero { margin: 0 0 var(--section); padding: 22px var(--pad); border-radius: 18px; }
+  .app .hero h2 { font-size: 21px; line-height: 1.3; margin: 4px 0 10px; }
+  .app .hero p { font-size: 15px; line-height: 1.6; margin: 0; }
+  .app .hero .hero-tips { margin-top: 12px; font-size: 13.5px; }
+  .app .hero .actions { display: grid; gap: 10px; margin-top: 20px; }
+  .app .services { grid-template-columns: 1fr; gap: var(--gap); margin: 12px 0 var(--section); }
+  .app .service { min-height: 0; padding: var(--pad); gap: 4px; border-width: 1px; border-left-width: 4px; border-color: var(--line); border-left-color: var(--accent); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 14.5px; line-height: 1.55; }
+  .app .service.teal { --accent: #0b7773; }
+  .app .service strong { font-size: 16.5px; margin: 0; }
+  .app .service em { font-size: 14.5px; margin-top: 12px; }
+  .app .plan-strip { display: grid; gap: 14px; margin: 0 0 var(--gap); padding: var(--pad); border-style: solid; border-radius: var(--radius); font-size: 14px; line-height: 1.55; }
+  .app .plan-strip p strong { color: var(--heading); font-size: 16px; }
+  .app .plan-strip p .muted { font-size: 14px; }
+  .app .plan-strip a { display: block; padding: 12px 14px; border-radius: 12px; background: var(--soft); color: var(--heading); font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+
+  /* ---- eyewee page ---- */
+  .app .content .ask-bar { height: auto; flex-direction: column; align-items: stretch; gap: 12px; margin: 0 0 4px; padding: 0; background: transparent; border: 0; }
+  .app .content .ask-bar input:not([type="checkbox"]) { flex: none; border: 1px solid var(--line); background: var(--card); }
+  .app .content > .small { margin-bottom: var(--section); }
+
+  /* ---- people ---- */
+  .app .person { flex-wrap: wrap; gap: 14px; }
+  .app .person-body p { margin: 0 0 8px; line-height: 1.5; }
+  .app .person-body p:last-child { margin-bottom: 0; }
+  .app .person-actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; width: 100%; max-width: none; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .app .person-actions:empty { display: none; }
+  .app .report { gap: 8px; justify-content: flex-start; }
+  .app .peer-person { flex-wrap: wrap; gap: 14px; min-height: 0; }
+  .app .peer-do { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; width: 100%; gap: 12px; }
+
+  /* ---- Peerhello and Landra: the same rhythm as everywhere else ---- */
+  .app .peer { font-size: 15px; line-height: 1.55; }
+  .app .peer .panel { line-height: 1.55; }
+  .app .peer .panel h2, .app .peer .panel h3 { font-size: 17px; line-height: 1.35; margin-bottom: 8px; }
+  .app .peer .peer-who p { line-height: 1.5; }
+  .app .peer .peer-back, .app .peer .step-links { gap: 4px 20px; margin: 4px 0 0; }
+  .app .landra-banner { flex-wrap: wrap; gap: 14px; margin-bottom: var(--section); border-top-width: 4px; }
+  .app .landra-banner > div { flex: 1 1 180px; }
+  .app .landra-banner span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; }
+  .app .peer .trip-when { gap: var(--gap); margin-top: 0; }
+  .app .peer .rides { gap: 10px; margin-top: 14px; }
+  .app .peer .stack { gap: 10px; }
+  .app .sos-card { flex-direction: column; align-items: stretch; }
+  .app .choose { margin: 0 0 var(--gap); }
+  .app .walk li { padding: 14px 0; line-height: 1.5; }
+
+  /* ---- Me: shortcuts, details and badges ---- */
+  .app .me-links { gap: 12px; margin: 0 0 var(--section); }
+  .app .me-links a { min-height: 52px; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; box-shadow: var(--shadow); }
+  .app .me-links a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .app .detail-group { margin-top: 20px; padding-top: 12px; }
+  .app .detail-group h3 { margin: 0 0 12px; }
+  .app .detail-group h3 a { min-height: var(--tap); min-width: var(--tap); justify-content: flex-end; font-size: 14px; }
+  .app .detail-group dl { grid-template-columns: 1fr; gap: 14px; margin: 0; }
+  .app .detail-group dt { font-size: 12px; line-height: 1.4; }
+  .app .detail-group dd { margin-top: 2px; font-size: 15px; line-height: 1.5; }
+  .app table { font-size: 13.5px; line-height: 1.45; }
+  .app th, .app td { padding: 12px 6px; vertical-align: top; }
+  .app th:first-child, .app td:first-child { padding-left: 0; }
+  .app th:last-child, .app td:last-child { padding-right: 0; }
+  .app code { display: inline-block; max-width: 100%; padding: 8px 12px; overflow-wrap: anywhere; font-size: 13.5px; }
+
+  /* ---- the panels under every page: Today shows all, other pages stay short. Help is always there. ---- */
+  .app .columns > .rail { grid-template-columns: 1fr; gap: var(--gap); margin: var(--section) 0 0; padding-top: var(--section); border-top: 1px solid var(--line); }
+  .app:not(.on-today) .rail-activity { display: none; }
+  .app:not(.on-today):not(.on-eyewee) .rail-eyewee { display: none; }
+  .app .rail .panel { font-size: 14.5px; line-height: 1.55; }
+  .app .rail .panel p { margin: 8px 0; }
+  .app .activity { gap: 4px; margin-top: 8px; }
+  .app .activity li { display: flex; gap: 10px; }
+  .app .activity li::before { margin: 0; padding-top: 13px; color: var(--gold); font-size: 8px; }
+  .app .activity a { display: block; min-height: var(--tap); padding: 8px 0; line-height: 1.45; }
+  .app .activity a .muted { display: block; font-size: 12.5px; }
+  .app .rail .says { font-size: 15.5px; line-height: 1.5; margin: 16px 0 !important; }
+  .app .talk { justify-content: center; height: auto; min-height: 48px; padding: 0 28px; gap: 8px; font-size: 15px; }
+  .app .rail .fine { margin-top: 12px !important; }
+
+  /* ---- tab bar: icon and label; the open tab is marked in colour, not only in bold ---- */
+  .app .bottombar { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 6px env(safe-area-inset-bottom); background: var(--card); box-shadow: 0 -6px 20px rgba(16, 32, 72, .08); }
+  .app .bottombar a { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: var(--bar); padding: 8px 2px; font-size: 12px; line-height: 1.2; color: var(--muted); }
+  .app .bottombar a .ico { width: 23px; height: 23px; }
+  .app .bottombar a.on { color: var(--heading); font-weight: 700; }
+  .app .bottombar a.on::before { content: ""; position: absolute; top: 0; left: 50%; width: 32px; height: 3px; margin-left: -16px; border-radius: 0 0 4px 4px; background: var(--gold); }
+  .app .toast { left: var(--edge); right: var(--edge); bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 12px); max-width: none; justify-content: space-between; padding: 14px 16px; border-radius: 14px; }
+  .app .toast button { min-width: var(--tap); min-height: var(--tap); }
+  .app .backdrop { padding: 88px var(--edge) 16px; }
+  .app .palette { gap: 4px; padding: 12px; border-radius: var(--radius); }
+  .app .palette > button { min-height: var(--tap); padding: 10px 12px; }
+
+  /* the first sign-up form, before the dashboard */
+  .d2p-pf-body { padding: 0 var(--edge) 64px; }
+  .d2p-pf-card { margin-top: var(--gap); padding: 24px var(--pad) 4px; border-radius: var(--radius); }
+  .d2p-pf-back { min-height: var(--tap); display: inline-flex; align-items: center; }
+}
+
+@media (min-width: 400px) and (max-width: 760px) {
+  :root { --edge: 20px; }
+}
+
+@media (max-width: 520px) {
+  .d2p-pf-row2 { gap: 0; }
+}
+
+/* narrow phones: the theme switch stays in Settings, so the top bar never crowds */
+@media (max-width: 374px) {
+  :root { --pad: 16px; }
+  .app .topbar { gap: 6px; }
+  .app .bar-logo .brand-logo img { width: 96px; }
+  .app .topbar .icon-btn[aria-label="Switch light or dark mode"] { display: none; }
+  .app .stat { padding: 14px 12px; }
+  .app .bottombar { padding-left: 2px; padding-right: 2px; }
+}
+
+/* phones in dark mode */
+@media (max-width: 760px) {
+    :root[data-theme="dark"] .app .chip-grey { background: #28386e; color: #c3cde8; }
+    :root[data-theme="dark"] .app .chip-green, :root[data-theme="dark"] .app .peer button.chip-green, :root[data-theme="dark"] .app .peer .chip-green { background: #163f3a; color: #8fe0bd; }
+    :root[data-theme="dark"] .app .chip-purple { background: #362a66; color: #d3bdf5; }
+    :root[data-theme="dark"] .app .chip-gold, :root[data-theme="dark"] .app .peer .chip-gold { background: #46381a; color: #ffd98a; }
+    :root[data-theme="dark"] .app .chip-orange, :root[data-theme="dark"] .app .peer .chip-orange { background: #4a2a22; color: #ffb597; }
+    :root[data-theme="dark"] .app .eyebrow.orange, :root[data-theme="dark"] .app .peer .step-head .eyebrow.orange, :root[data-theme="dark"] .app .landra-banner strong, :root[data-theme="dark"] .app .peer .addon { color: #ff9a6c; }
+    :root[data-theme="dark"] .app .link-danger, :root[data-theme="dark"] .app .error { color: #ff8f85; }
+    :root[data-theme="dark"] .app .note, :root[data-theme="dark"] .app .peer-note { background: #43361a; border-color: #6b5726; color: #ffe0a0; }
+}
+@media (max-width: 760px) and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .app .chip-grey { background: #28386e; color: #c3cde8; }
+    :root:not([data-theme="light"]) .app .chip-green, :root:not([data-theme="light"]) .app .peer button.chip-green, :root:not([data-theme="light"]) .app .peer .chip-green { background: #163f3a; color: #8fe0bd; }
+    :root:not([data-theme="light"]) .app .chip-purple { background: #362a66; color: #d3bdf5; }
+    :root:not([data-theme="light"]) .app .chip-gold, :root:not([data-theme="light"]) .app .peer .chip-gold { background: #46381a; color: #ffd98a; }
+    :root:not([data-theme="light"]) .app .chip-orange, :root:not([data-theme="light"]) .app .peer .chip-orange { background: #4a2a22; color: #ffb597; }
+    :root:not([data-theme="light"]) .app .eyebrow.orange, :root:not([data-theme="light"]) .app .peer .step-head .eyebrow.orange, :root:not([data-theme="light"]) .app .landra-banner strong, :root:not([data-theme="light"]) .app .peer .addon { color: #ff9a6c; }
+    :root:not([data-theme="light"]) .app .link-danger, :root:not([data-theme="light"]) .app .error { color: #ff8f85; }
+    :root:not([data-theme="light"]) .app .note, :root:not([data-theme="light"]) .app .peer-note { background: #43361a; border-color: #6b5726; color: #ffe0a0; }
+}

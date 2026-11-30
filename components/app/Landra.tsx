@@ -184,7 +184,7 @@ function TripForm({ trip, view, onStarted }: { trip: Trip | null; view: View; on
       {step === 1 && (
         <>
           <section className="landra-banner">
-            <div><strong>2 {SERVICES.travel.name}</strong><span>For parents arriving from abroad · Trip · Match · Pickup · Done</span></div>
+            <div><strong>{SERVICES.travel.name}</strong><span>For parents arriving from abroad · Trip · Match · Pickup · Done</span></div>
             <button type="button" className="btn outline" onClick={() => top.current?.querySelector<HTMLButtonElement>(".pill")?.focus()}>Open</button>
           </section>
           <StepHeader step={1} kicker="Step 1 of 10 · Who, when, where" title="Three quick questions" />

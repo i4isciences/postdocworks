@@ -3,7 +3,7 @@ import { pubmedAuthorCheck, verifyOrcidLive, verifyPubmedLive } from "../../../.
 import { adminClient } from "@/lib/d2p/admin";
 import { sendAuthEmail } from "@/lib/d2p/authEmail";
 import { keepSignupPhone } from "@/lib/d2p/signupDetails";
-import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/d2p/legal";
+import { PRIVACY_EFFECTIVE_DATE, PRIVACY_VERSION, TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "@/lib/d2p/legal";
 import { isProfileLink, PROFILE_SITES, type ProfileSite } from "@/lib/d2p/profileLinks";
 import { tooMany } from "@/lib/d2p/rateLimit";
 import { claimForBrowser } from "@/lib/d2p/signupClaim";
@@ -125,6 +125,8 @@ export async function POST(request: Request) {
       trademarks,
       terms_version: TERMS_VERSION,
       privacy_version: PRIVACY_VERSION,
+      terms_effective_date: TERMS_EFFECTIVE_DATE,
+      privacy_effective_date: PRIVACY_EFFECTIVE_DATE,
       age_confirmed: true,
       terms_accepted_at: new Date().toISOString(),
     }).select("id").single();

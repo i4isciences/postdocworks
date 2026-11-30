@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { EYEWEE_USAGE_LIMIT } from "@/lib/d2p/config";
 import { isFaculty, rpc, useMe, useView } from "./data";
 import { askEyeweeHref, openEyeweeHref } from "./eyeweeLinks";
 import { Chip, dayLabel, Eye, Loading, Note } from "./ui";
@@ -28,11 +27,11 @@ export function Eyewee({ available }: { available: boolean }) {
   return (
     <>
       <header className="page-head eyewee-head">
-        <Eye size={96} tint={me.usage / EYEWEE_USAGE_LIMIT} />
+        <Eye size={96} />
         <div><h1>eyewee</h1><p className="muted">The helper in the middle. It speeds up your work; it never replaces you.</p></div>
       </header>
 
-      {isFaculty(me.profile) ? <Note>eyewee AI messages are not on for faculty accounts yet.</Note> : !available ? <Note>eyewee is not connected to this site yet.</Note> : (
+      {isFaculty(me.profile) ? <Note>Coming soon: eyewee AI is not on for faculty accounts yet.</Note> : !available ? <Note>eyewee is not connected to this site yet.</Note> : (
         <>
           <form className="ask-bar" onSubmit={ask}>
             <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask eyewee: find gaps, draft a letter, prepare a talk…" aria-label="Ask eyewee" />
@@ -58,18 +57,21 @@ export function Eyewee({ available }: { available: boolean }) {
 
 function Connection() {
   const view = useView<LinkStatus>("d2p_eyewee_status", 20000);
+  const connectOpen = useView<boolean>("d2p_eyewee_connect_open").data === true;
   if (!view.data) return <Loading error={view.error} />;
   const { devices, connectedAt } = view.data;
   return (
     <section className="panel">
       <h2>Your account and eyewee <Chip tone={devices ? "green" : "grey"}>{devices ? "Connected" : "Not connected"}</Chip></h2>
       <p className="muted small">
-        {devices
+        {!connectOpen
+          ? "Connecting to eyewee is not on yet."
+          : devices
           ? `Connected to ${devices === 1 ? "your eyewee account" : `${devices} eyewee accounts`}${connectedAt ? `, most recently ${dayLabel(connectedAt.slice(0, 10))}` : ""}. Using eyewee there earns eyewee points here.`
           : "You choose on the next screens what happens. Using eyewee when connected earns eyewee points here."}
       </p>
       <p className="actions">
-        <a className="btn" href={openEyeweeHref("connect")}>{devices ? "Connect another eyewee account" : "Connect eyewee"}</a>
+        {connectOpen && <a className="btn" href={openEyeweeHref("connect")}>{devices ? "Connect another eyewee account" : "Connect eyewee"}</a>}
         {devices > 0 && (
           <button type="button" className="btn outline-danger" disabled={view.busy}
             onClick={() => { if (window.confirm("Disconnect eyewee everywhere? What eyewee copied from your profile is removed from its memory.")) void view.act(() => rpc("d2p_eyewee_disconnect"), "eyewee disconnected."); }}>

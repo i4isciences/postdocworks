@@ -1,11 +1,13 @@
 // On-screen text from "Consent and Notice Wording: eyewee and Doc2Postdoc members" (November 26, 2026): "Use this
 // text exactly as written." A change here needs a matching change in the published documents.
 
-// Keep in step with d2p_legal_current() in supabase/migrations/202611270004_batch1_signup_and_verified.sql.
+// Keep in step with d2p_legal_current() in supabase/migrations/202611300011_legal_effective_dates.sql.
 export const TERMS_VERSION = "v8";
 export const PRIVACY_VERSION = "v7";
+export const TERMS_EFFECTIVE_DATE = "November 29, 2026";
+export const PRIVACY_EFFECTIVE_DATE = "November 29, 2026";
 /** Set to the deployment date on the day it goes live, e.g. "December 1, 2026". Empty keeps the supplied blank lines. */
-export const LEGAL_EFFECTIVE_DATE: string = "";
+export const LEGAL_EFFECTIVE_DATE: string = "November 29, 2026";
 
 // 10. Public member page switch
 export const PUBLIC_PAGE_LABEL = "Public page";
@@ -28,10 +30,10 @@ export const endorserEmailSubject = (member: string) => `${member} named you as 
 export const endorserEmailBody = (member: string) =>
   `${member} named you as a faculty endorser on Doc2Postdoc. We use your email address only to send this request and to record your answer. You can ignore this email. To have your details removed, write to privacy@doc2postdoc.org.`;
 
-// 19. Connecting to eyewee
+// 19. Connecting to eyewee (Ranjit's final wording, November 30, 2026)
 export const CONNECT_EYEWEE = {
   title: "Connect to eyewee",
-  body: "If you connect, we send eyewee your name, role, career stage, research field and research keywords. We do not send your account email or phone number. eyewee tells us only whether you used it on a given day, so we can award points. You can disconnect at any time from either service.",
+  body: "If you connect, we send eyewee your name, role, career stage, research field, research keywords and the list of papers on your profile. We do not send your account email or phone number. eyewee tells us only whether you used it on a given day, so we can award points. You can disconnect at any time from either service.",
   connect: "Connect",
   notNow: "Not now",
 } as const;

@@ -17,7 +17,7 @@ export type Profile = {
 };
 /** The Verified rule: publication record + professional profile. "pending" is a typed ORCID iD without ORCID sign-in. */
 export type MemberStatus = "verified" | "pending" | "unverified";
-export const isFaculty = (profile: Pick<Profile, "role" | "stage_code">) => profile.role === "faculty" && profile.stage_code === "faculty";
+export const isFaculty = (profile: Pick<Profile, "role" | "stage_code">) => profile.role === "faculty" || profile.stage_code === "faculty";
 export { memberLabel } from "@/lib/d2p/labels";
 export type Hero =
   | { type: "session"; sessionId: string; iAsked: boolean; partner: Card }

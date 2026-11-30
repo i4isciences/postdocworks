@@ -8,8 +8,6 @@ export const SERVICES = {
 } as const;
 export const SAY_HELLO = "Say hello";
 export const MEMBER_PRICE = "$5 a month";
-/** eyewee asks in any 24 hours that fill the eye tint. This is eyewee's own allowance for each account. */
-export const EYEWEE_USAGE_LIMIT = 20;
 
 export const STAGES = [
   { code: "doc1", label: "Doc 1" },

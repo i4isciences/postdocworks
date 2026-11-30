@@ -59,3 +59,6 @@ next-env.d.ts
 /supabase/apply-live*.sql
 /supabase/after-deploy/
 /docs/doc2postdoc-spec.md
+
+# Everything in docs/ is internal (emails, legal pack, replies, work log). Never committed: this repository is public.
+/docs/

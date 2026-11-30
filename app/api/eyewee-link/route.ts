@@ -15,7 +15,12 @@ export async function POST(request: Request) {
   if (!member.ok) return NextResponse.json({ error: member.error }, { status: member.status });
   const { data: profile } = await member.supabase.from("doc2postdoc_profiles").select("role, stage_code").eq("id", member.user.id).single();
   if (!profile) return NextResponse.json({ error: "Please try again in a moment." }, { status: 503 });
-  if (profile.role === "faculty" && profile.stage_code === "faculty") return NextResponse.json({ error: "eyewee is not on for faculty accounts yet." }, { status: 403 });
+  if (profile.role === "faculty" || profile.stage_code === "faculty") return NextResponse.json({ error: "Coming soon: eyewee is not on for faculty accounts yet." }, { status: 403 });
+
+  // Off until Ranjit writes "go" (the database refuses it too).
+  if (choice === "connect" && (await member.supabase.rpc("d2p_eyewee_connect_open")).data !== true) {
+    return NextResponse.json({ error: "Connecting to eyewee is not on yet." }, { status: 403 });
+  }
 
   // "Store the choice with a date." Nothing is sent to eyewee unless the latest choice is Connect.
   const saved = await member.supabase.rpc("d2p_eyewee_choose", { choice });

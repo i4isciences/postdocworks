@@ -10,7 +10,7 @@ import { alertTripShareContact, tellTeamFirstTrip, tellTeamInsurance } from "@/l
 // signed-in member's call.
 const ALLOWED = new Set([
   "d2p_me", "d2p_save_profile", "d2p_link_identity", "d2p_read_notifications", "d2p_claim_referral",
-  "d2p_eyewee_settings", "d2p_eyewee_public_badges", "d2p_eyewee_status", "d2p_eyewee_disconnect", "d2p_people", "d2p_connect", "d2p_connection_action", "d2p_endorse", "d2p_block",
+  "d2p_eyewee_settings", "d2p_eyewee_public_badges", "d2p_eyewee_status", "d2p_eyewee_disconnect", "d2p_eyewee_connect_open", "d2p_people", "d2p_connect", "d2p_connection_action", "d2p_endorse", "d2p_block",
   "d2p_report", "d2p_network", "d2p_say_hello", "d2p_widen", "d2p_hello_action", "d2p_answer_hello", "d2p_hello_state",
   "d2p_session_action", "d2p_trip_save", "d2p_trip_request", "d2p_trip_offer", "d2p_trip_choose", "d2p_trip_needs_view",
   "d2p_trip_check", "d2p_trip_day", "d2p_landra_state", "d2p_trip_withdraw", "d2p_trip_bags_tick", "d2p_trip_insurance_request",
