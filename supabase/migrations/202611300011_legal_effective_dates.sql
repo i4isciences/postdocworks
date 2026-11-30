@@ -14,8 +14,8 @@ create or replace function public.d2p_legal_current() returns jsonb language sql
 $$ select jsonb_build_object(
   'terms', 'v8',
   'privacy', 'v7',
-  'termsEffectiveDate', 'November 29, 2026',
-  'privacyEffectiveDate', 'November 29, 2026'
+  'termsEffectiveDate', 'December 1, 2026',
+  'privacyEffectiveDate', 'December 1, 2026'
 ) $$;
 
 create or replace function public.d2p_accept_terms(age_confirmed boolean) returns void language plpgsql security definer set search_path = public as $$

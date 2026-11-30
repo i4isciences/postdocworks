@@ -62,3 +62,4 @@ next-env.d.ts
 
 # Everything in docs/ is internal (emails, legal pack, replies, work log). Never committed: this repository is public.
 /docs/
+/supabase/rollback*.sql

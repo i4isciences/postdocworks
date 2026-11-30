@@ -34,6 +34,11 @@ begin
   if n < 2 then perform public.d2p_award(member, 'eyewee', (n + 1)::text, 5); end if;
 end $$;
 
+-- A safety copy of the rows about to be changed, so a rollback can put them back. Server-only.
+create table if not exists public.d2p_eyewee_uses_before_20261130 as table public.d2p_eyewee_uses;
+alter table public.d2p_eyewee_uses_before_20261130 enable row level security;
+revoke all on public.d2p_eyewee_uses_before_20261130 from anon, authenticated;
+
 -- Remove the tool names and times already stored, then keep one row for each member and day.
 update public.d2p_eyewee_uses set tool = '', used_at = date_trunc('day', used_at at time zone 'utc') at time zone 'utc'
   where tool <> '' or used_at <> date_trunc('day', used_at at time zone 'utc') at time zone 'utc';
