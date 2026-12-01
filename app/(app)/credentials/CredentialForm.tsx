@@ -5,7 +5,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { Check, Lock, LoaderCircle, X } from "lucide-react";
 import { AcceptanceSentence } from "@/components/app/Acceptance";
 import { CREDENTIAL_HELP, ENDORSER_FIELD_NOTICE } from "@/lib/d2p/legal";
-import { isProfileLink } from "@/lib/d2p/profileLinks";
+import { isProfileLink, PROFILE_SITES, profileLinkProblem, withHttps } from "@/lib/d2p/profileLinks";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d\s-]{7,20}$/;
@@ -135,7 +135,7 @@ export function CredentialForm({ onClose, role }: { onClose: () => void; role: S
   }
 
   const faculty = role === "faculty";
-  const linkOk = (site: "linkedin" | "scholar" | "researchgate", value: string) => !value || isProfileLink(site, value);
+  const linkOk = (site: "linkedin" | "scholar" | "researchgate", value: string) => !value.trim() || isProfileLink(site, withHttps(value));
   const problems = [
     applicantName.trim().length < 2 && "your full name",
     !emailPattern.test(applicantEmail) && "a valid email address",
@@ -353,14 +353,14 @@ export function CredentialForm({ onClose, role }: { onClose: () => void; role: S
                 </FieldWrap>
               </>
             )}
-            <FieldWrap label="LinkedIn profile" optional error={showError("linkedin", !linkOk("linkedin", linkedin))} errorText="Enter a linkedin.com link.">
-              <input type="url" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} onBlur={() => touch("linkedin")} placeholder="https://www.linkedin.com/in/..." />
+            <FieldWrap label="LinkedIn profile" optional error={showError("linkedin", !linkOk("linkedin", linkedin))} errorText={profileLinkProblem("linkedin")}>
+              <input type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={linkedin} onChange={(e) => setLinkedin(e.target.value)} onBlur={() => { setLinkedin(withHttps(linkedin)); touch("linkedin"); }} placeholder={PROFILE_SITES.linkedin.placeholder} />
             </FieldWrap>
-            <FieldWrap label="Google Scholar profile" optional error={showError("scholar", !linkOk("scholar", scholar))} errorText="Enter a scholar.google.com link.">
-              <input type="url" value={scholar} onChange={(e) => setScholar(e.target.value)} onBlur={() => touch("scholar")} placeholder="https://scholar.google.com/citations?..." />
+            <FieldWrap label="Google Scholar profile" optional error={showError("scholar", !linkOk("scholar", scholar))} errorText={profileLinkProblem("scholar")}>
+              <input type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={scholar} onChange={(e) => setScholar(e.target.value)} onBlur={() => { setScholar(withHttps(scholar)); touch("scholar"); }} placeholder={PROFILE_SITES.scholar.placeholder} />
             </FieldWrap>
-            <FieldWrap label="ResearchGate profile" optional error={showError("researchgate", !linkOk("researchgate", researchgate))} errorText="Enter a researchgate.net link.">
-              <input type="url" value={researchgate} onChange={(e) => setResearchgate(e.target.value)} onBlur={() => touch("researchgate")} placeholder="https://www.researchgate.net/profile/..." />
+            <FieldWrap label="ResearchGate profile" optional error={showError("researchgate", !linkOk("researchgate", researchgate))} errorText={profileLinkProblem("researchgate")}>
+              <input type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={researchgate} onChange={(e) => setResearchgate(e.target.value)} onBlur={() => { setResearchgate(withHttps(researchgate)); touch("researchgate"); }} placeholder={PROFILE_SITES.researchgate.placeholder} />
             </FieldWrap>
             <p className="cred-hint">{CREDENTIAL_HELP}</p>
           </section>

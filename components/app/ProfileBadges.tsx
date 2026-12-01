@@ -6,7 +6,7 @@ import { CONTINENTS, POINT_RULES, STAGES, US_REGIONS } from "@/lib/d2p/config";
 import { DOC2POSTDOC_PILLAR_NAMES } from "@/lib/doc2postdoc/taxonomy";
 import { CREDENTIAL_HELP, ENDORSER_FIELD_NOTICE, PUBLIC_PAGE_LABEL, PUBLIC_PAGE_NOTICE } from "@/lib/d2p/legal";
 import { memberLink } from "@/lib/d2p/memberLink";
-import { PROFILE_SITES } from "@/lib/d2p/profileLinks";
+import { isProfileLink, PROFILE_SITES, profileLinkProblem, withHttps, type ProfileSite } from "@/lib/d2p/profileLinks";
 import type { SignupDetails } from "@/lib/d2p/signupDetails";
 import { ProfileDetails } from "./ProfileDetails";
 import { isFaculty, memberLabel, post, rpc, useMe, useView, type MemberStatus } from "./data";
@@ -58,10 +58,15 @@ function Identity({ refresh, notice }: { refresh: () => Promise<void>; notice: (
   const verified = me.status === "verified";
 
   async function save() {
+    const links = { linkedin: withHttps(form.linkedin), scholar: withHttps(form.scholar), researchgate: withHttps(form.researchgate) };
+    // checked before anything is saved, so a wrong link never leaves the form half saved
+    const wrong = (Object.keys(links) as ProfileSite[]).find((site) => links[site] && !isProfileLink(site, links[site]));
+    if (wrong) { notice(profileLinkProblem(wrong)); return; }
+    setForm({ ...form, ...links });
     setBusy(true);
     try {
       await rpc("d2p_link_identity", { orcid: form.orcid, pubmed: form.pubmed });
-      await rpc("d2p_save_links", { linkedin: form.linkedin, scholar: form.scholar, researchgate: form.researchgate, thesis: form.thesis, conference: form.conference });
+      await rpc("d2p_save_links", { ...links, thesis: form.thesis, conference: form.conference });
       let message = "Saved.";
       if (form.pubmed) {
         const { result } = await post<{ result: "match" | "no_match" | "unavailable" }>("/api/d2p/pubmed");

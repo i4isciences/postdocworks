@@ -4,7 +4,7 @@ import { adminClient } from "@/lib/d2p/admin";
 import { sendAuthEmail } from "@/lib/d2p/authEmail";
 import { keepSignupPhone } from "@/lib/d2p/signupDetails";
 import { PRIVACY_EFFECTIVE_DATE, PRIVACY_VERSION, TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "@/lib/d2p/legal";
-import { isProfileLink, PROFILE_SITES, type ProfileSite } from "@/lib/d2p/profileLinks";
+import { isProfileLink, profileLinkProblem, withHttps, type ProfileSite } from "@/lib/d2p/profileLinks";
 import { tooMany } from "@/lib/d2p/rateLimit";
 import { claimForBrowser } from "@/lib/d2p/signupClaim";
 import { createDoc2PostdocServerClient } from "../../../../lib/doc2postdoc/server";
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const pmid = noPublication ? "" : str(body.pmid);
     const thesisLink = noPublication ? str(body.thesisLink) : "";
     const conferenceLink = noPublication ? str(body.conferenceLink) : "";
-    const links: Record<ProfileSite, string> = { linkedin: str(body.linkedin), scholar: str(body.scholar), researchgate: str(body.researchgate) };
+    const links: Record<ProfileSite, string> = { linkedin: withHttps(str(body.linkedin)), scholar: withHttps(str(body.scholar)), researchgate: withHttps(str(body.researchgate)) };
     const faculty = role === "faculty";
     const endorserName = faculty ? "" : str(body.endorserName).slice(0, 160);
     const endorserEmail = faculty ? "" : str(body.endorserEmail).toLowerCase();
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     if (!isValidUrl(thesisLink)) errors.push("Enter a valid thesis link.");
     if (!isValidUrl(conferenceLink)) errors.push("Enter a valid conference link.");
     for (const [site, value] of Object.entries(links) as [ProfileSite, string][]) {
-      if (value && !isProfileLink(site, value)) errors.push(`The ${PROFILE_SITES[site].label} link must be a ${PROFILE_SITES[site].domain} address.`);
+      if (value && !isProfileLink(site, value)) errors.push(profileLinkProblem(site));
     }
     if (Boolean(endorserName) !== Boolean(endorserEmail)) errors.push("Provide both the endorser's name and email, or leave both blank.");
     if (endorserEmail && !emailPattern.test(endorserEmail)) errors.push("Enter a valid endorser email address.");
