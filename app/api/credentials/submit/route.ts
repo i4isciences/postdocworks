@@ -100,7 +100,7 @@ export async function POST(request: Request) {
     // A lookup that is down never blocks joining: the member just isn't Verified until it is checked.
     const authorCheck = pmid ? await pubmedAuthorCheck(pmid, fullName) : null;
 
-    const { data: saved, error: insertError } = await admin.from("credential_applications").insert({
+    const record = {
       claim_hash: await claimForBrowser(),
       full_name: fullName,
       email,
@@ -129,8 +129,19 @@ export async function POST(request: Request) {
       privacy_effective_date: PRIVACY_EFFECTIVE_DATE,
       age_confirmed: true,
       terms_accepted_at: new Date().toISOString(),
-    }).select("id").single();
-    if (insertError) throw insertError;
+    };
+    const save = (row: Record<string, unknown>) => admin.from("credential_applications").insert(row).select("id").single();
+    let { data: saved, error: insertError } = await save(record);
+    // The effective-date columns come with the November 30 database script. Until it has run, sign-up still works:
+    // the versions and the time of acceptance are saved, and the dates are not.
+    if (insertError && /effective_date/.test(insertError.message)) {
+      console.warn("Sign-up saved without effective dates: the database script has not been run yet.");
+      const older: Record<string, unknown> = { ...record };
+      delete older.terms_effective_date;
+      delete older.privacy_effective_date;
+      ({ data: saved, error: insertError } = await save(older));
+    }
+    if (insertError || !saved) throw insertError ?? new Error("The sign-up form was not saved.");
 
     // A signed-in owner finishing an interrupted sign-up: the address is already confirmed, so apply it now.
     const session = await createDoc2PostdocServerClient();
