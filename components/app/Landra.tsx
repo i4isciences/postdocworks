@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { HELP_LINES, labelFor, SERVICES, STAGES, WHEN, WHERE, WHO } from "@/lib/d2p/config";
 import { Card, memberLabel, rpc, useMe, useView } from "./data";
-import { Avatar, Badges, Check, Chip, dayLabel, Loading, ReportBlock, StepHeader } from "./ui";
+import { Avatar, Badges, Check, Chip, dayLabel, Loading, OpeningSoon, ReportBlock, StepHeader } from "./ui";
 import { WhoIsOn, Walkthrough, teamWindow, useCentralWindow, type WalkthroughData } from "./LandraExtras";
 
 // Landra, the travel companion service, as the step-by-step design of October 22, 2026 draws it: ten steps, one
@@ -65,7 +65,7 @@ export function Landra() {
 
   return (
     <div className="peer landra">
-      {!me.open.landra && <p className="peer-note">{SERVICES.travel.name} is switched off until launch. You can fill in a draft trip, but it cannot be sent yet.</p>}
+      {!me.open.landra && <p className="peer-note">{SERVICES.travel.name} opens soon. You can explore every step and save a draft trip now.</p>}
       {shown !== "help" && data.helping.some((trip) => trip.status !== "completed") && (
         <p className="peer-note">You are helping a family. <button type="button" className="link" onClick={() => go("help")}>Open that trip</button></p>
       )}
@@ -120,6 +120,7 @@ function TripForm({ trip, view, onStarted }: { trip: Trip | null; view: View; on
     meet_airport: trip?.meet_airport ?? "", meet_city: trip?.meet_city ?? "", main_point: trip?.main_point ?? "airport",
     meeting_window: trip?.meeting_window ?? "", help_kind: trip?.help_kind ?? "pickup", onward: trip?.onward ?? "", flight_no: trip?.flight_no ?? "",
   });
+  const [soon, setSoon] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const tripId = trip?.id;
 
@@ -273,10 +274,12 @@ function TripForm({ trip, view, onStarted }: { trip: Trip | null; view: View; on
           <p className="actions">
             <button type="button" className="btn" disabled={view.busy} onClick={async () => {
               if (!(await save(4, { ...pickup, meet_airport: meetAirport, meet_city: meetCity, main_point: main }))) return;
-              if (me.open.landra && trip.when_kind !== "planning") await view.act(() => rpc("d2p_trip_request", { trip: trip.id, action: "send" }), "Request sent.");
-              else notice(trip.when_kind === "planning" ? "Draft saved. Choose your dates in step 1 when you are ready to send." : "Draft saved.");
-            }}>{me.open.landra && trip.when_kind !== "planning" ? "Send request" : "Save draft"}</button>
+              if (!me.open.landra) { setSoon(true); return; }
+              if (trip.when_kind !== "planning") await view.act(() => rpc("d2p_trip_request", { trip: trip.id, action: "send" }), "Request sent.");
+              else notice("Draft saved. Choose your dates in step 1 when you are ready to send.");
+            }}>{!me.open.landra || trip.when_kind !== "planning" ? "Send request" : "Save draft"}</button>
           </p>
+          {soon && !me.open.landra && <OpeningSoon name={SERVICES.travel.name} saved />}
         </>
       )}
 

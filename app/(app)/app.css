@@ -280,6 +280,9 @@ code { background: var(--soft); border-radius: 6px; padding: 4px 9px; }
 .peer button.chip:disabled { opacity: .55; }
 .peer-note { display: block; background: #fef1d6; border: 1px solid #f2cf86; color: #7a4f00; border-radius: 11px; padding: 9px 13px; margin: 0 0 11px !important; line-height: 17px; }
 .peer-note .link { color: inherit; font-size: inherit; }
+.soon { margin: 14px 0 0; padding: 18px 20px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); text-align: center; }
+.soon h2 { margin: 0 0 6px; font-size: 17px; color: var(--heading); }
+.soon p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .peer .field { gap: 4px; margin: 0 0 10px; }
 .peer .field-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
 .peer input:not([type="checkbox"]), .peer select { height: 37px; border: 1px solid #c9d2e4; border-radius: 10px; padding: 0 12px; font-size: 15px; }
