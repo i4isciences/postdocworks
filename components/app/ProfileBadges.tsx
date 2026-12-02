@@ -5,7 +5,9 @@ import { FormEvent, useState } from "react";
 import { CONTINENTS, POINT_RULES, STAGES, US_REGIONS } from "@/lib/d2p/config";
 import { DOC2POSTDOC_PILLAR_NAMES } from "@/lib/doc2postdoc/taxonomy";
 import { CREDENTIAL_HELP, ENDORSER_FIELD_NOTICE, PUBLIC_PAGE_LABEL, PUBLIC_PAGE_NOTICE } from "@/lib/d2p/legal";
+import { IDENTITY_NAMES, ORCID_TAKEN, PROFILE_TAKEN } from "@/lib/d2p/identity";
 import { memberLink } from "@/lib/d2p/memberLink";
+import { isOrcidId } from "@/lib/d2p/orcid";
 import { isProfileLink, PROFILE_SITES, profileLinkProblem, withHttps, type ProfileSite } from "@/lib/d2p/profileLinks";
 import type { SignupDetails } from "@/lib/d2p/signupDetails";
 import { ProfileDetails } from "./ProfileDetails";
@@ -15,11 +17,11 @@ import { Check, Chip, Choice, Note } from "./ui";
 const ORCID_RESULTS: Record<string, string> = {
   verified: "Your ORCID is verified.",
   failed: "ORCID sign-in did not complete. Please try again.",
-  taken: "That ORCID is already verified on another account.",
+  taken: ORCID_TAKEN,
   unavailable: "ORCID sign-in is not set up yet. A typed ORCID iD shows as Pending until you sign in with ORCID.",
 };
 
-export function ProfileBadges({ orcidResult, signup }: { orcidResult: string; signup: SignupDetails | null }) {
+export function ProfileBadges({ orcidResult, signup, refused = [] }: { orcidResult: string; signup: SignupDetails | null; refused?: string[] }) {
   const { me, refresh, notice } = useMe();
   const missing = Object.entries(me.checklist).filter(([, done]) => !done).map(([name]) => name);
   return (
@@ -32,6 +34,8 @@ export function ProfileBadges({ orcidResult, signup }: { orcidResult: string; si
         <Link href="/dashboard/settings">Settings and log out</Link>
       </nav>
       {ORCID_RESULTS[orcidResult] && <Note>{ORCID_RESULTS[orcidResult]}</Note>}
+      {/* left out at sign-up because another account holds it */}
+      {refused.length > 0 && <Note>{refused.map((kind) => IDENTITY_NAMES[kind] ?? kind).join(", ")}: {refused.every((kind) => kind === "orcid") ? ORCID_TAKEN : PROFILE_TAKEN}</Note>}
       {missing.length > 0 && <p className="panel small">Still to add: {missing.join(", ")}.</p>}
       <ProfileDetails signup={signup} />
       <Identity refresh={refresh} notice={notice} />
@@ -62,6 +66,7 @@ function Identity({ refresh, notice }: { refresh: () => Promise<void>; notice: (
     // checked before anything is saved, so a wrong link never leaves the form half saved
     const wrong = (Object.keys(links) as ProfileSite[]).find((site) => links[site] && !isProfileLink(site, links[site]));
     if (wrong) { notice(profileLinkProblem(wrong)); return; }
+    if (form.orcid && form.orcid !== p.orcid_id && !isOrcidId(form.orcid)) { notice("Enter a valid ORCID iD."); return; }
     setForm({ ...form, ...links });
     setBusy(true);
     try {
@@ -272,6 +277,8 @@ function MemberId() {
       <p><code>{me.profile.eyewee_id}</code></p>
       {/* the same string is shown, copied and opened */}
       <p className="member-link"><code>{link}</code></p>
+      {/* the same sentence as Privacy Policy 4A.3 and eyewee's member card */}
+      <p className="muted small">Your member ID is permanent. It is the same in Doc2Postdoc and eyewee when you use the same email address. If you need to change your email address, contact us first so we can keep your member ID.</p>
       {/* Item 10 of the Consent and Notice Wording, word for word. It starts off and is never turned on for you. */}
       <Check checked={me.profile.eyewee_public} onChange={(value) => void run("d2p_eyewee_settings", { make_public: value, regenerate: false })}>
         {PUBLIC_PAGE_LABEL}: {me.profile.eyewee_public ? "On" : "Off"}

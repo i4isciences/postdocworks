@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { pubmedAuthorCheck, verifyOrcidLive, verifyPubmedLive } from "../../../../lib/credentials/liveVerify";
+import { pubmedAuthorMatch, verifyOrcidLive, verifyPubmedLive } from "../../../../lib/credentials/liveVerify";
 import { adminClient } from "@/lib/d2p/admin";
 import { sendAuthEmail } from "@/lib/d2p/authEmail";
 import { keepSignupPhone } from "@/lib/d2p/signupDetails";
 import { PRIVACY_EFFECTIVE_DATE, PRIVACY_VERSION, TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "@/lib/d2p/legal";
+import { ORCID_TAKEN, PROFILE_TAKEN } from "@/lib/d2p/identity";
+import { isOrcidId } from "@/lib/d2p/orcid";
 import { isProfileLink, profileLinkProblem, withHttps, type ProfileSite } from "@/lib/d2p/profileLinks";
 import { tooMany } from "@/lib/d2p/rateLimit";
 import { claimForBrowser } from "@/lib/d2p/signupClaim";
@@ -13,7 +15,6 @@ import { sendPendingEndorserEmail } from "@/lib/d2p/endorser";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d\s-]{7,20}$/;
-const orcidPattern = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
 const pmidPattern = /^\d{4,9}$/;
 const relationships = new Set(["pi", "coauthor", "committee"]);
 // the one required role question
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
     if (body.accepted !== true) errors.push("Tick the box to confirm you are 18 or older and agree to the Terms of Use and the Privacy Policy.");
     if (!emailPattern.test(email)) errors.push("Enter a valid email address.");
     if (phone && !phonePattern.test(phone)) errors.push("Enter a valid phone number.");
-    if (orcid && !orcidPattern.test(orcid)) errors.push("Enter a valid ORCID iD.");
+    if (orcid && !isOrcidId(orcid)) errors.push("Enter a valid ORCID iD.");
     if (pmid && !pmidPattern.test(pmid)) errors.push("Enter a valid PubMed ID.");
     if (!isValidUrl(thesisLink)) errors.push("Enter a valid thesis link.");
     if (!isValidUrl(conferenceLink)) errors.push("Enter a valid conference link.");
@@ -98,7 +99,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We could not find a PubMed publication for that ID. Check it, or clear the field." }, { status: 400 });
     }
     // A lookup that is down never blocks joining: the member just isn't Verified until it is checked.
-    const authorCheck = pmid ? await pubmedAuthorCheck(pmid, fullName) : null;
+    const authorMatch = pmid ? await pubmedAuthorMatch(pmid, fullName) : null;
+    const authorCheck = authorMatch?.check ?? null;
+    // One researcher, one account: refused here with a clear message. The database holds the same rule for two
+    // sign-ups that arrive at once. Until the database script has run there is nothing to ask, and sign-up works.
+    const { data: taken, error: takenError } = await admin.rpc("d2p_identity_taken", {
+      p_email: email, p_orcid: orcid, p_linkedin: links.linkedin, p_scholar: links.scholar, p_researchgate: links.researchgate,
+      p_pmid: pmid, p_positions: authorMatch?.positions ?? [],
+    });
+    if (takenError) console.warn("Sign-up identifier check is not available:", takenError.message);
+    else if (taken) return NextResponse.json({ error: taken === "orcid" ? ORCID_TAKEN : PROFILE_TAKEN }, { status: 409 });
 
     const record = {
       claim_hash: await claimForBrowser(),
@@ -112,6 +122,7 @@ export async function POST(request: Request) {
       pmid,
       pmid_verified: pmidResult?.status === "valid",
       pmid_author_match: authorCheck === "match",
+      pmid_author_positions: authorMatch?.positions ?? [],
       dissertation_link: thesisLink,
       abstract_link: conferenceLink,
       linkedin: links.linkedin,
@@ -131,15 +142,18 @@ export async function POST(request: Request) {
       terms_accepted_at: new Date().toISOString(),
     };
     const save = (row: Record<string, unknown>) => admin.from("credential_applications").insert(row).select("id").single();
-    let { data: saved, error: insertError } = await save(record);
-    // The effective-date columns come with the November 30 database script. Until it has run, sign-up still works:
-    // the versions and the time of acceptance are saved, and the dates are not.
-    if (insertError && /effective_date/.test(insertError.message)) {
-      console.warn("Sign-up saved without effective dates: the database script has not been run yet.");
-      const older: Record<string, unknown> = { ...record };
-      delete older.terms_effective_date;
-      delete older.privacy_effective_date;
-      ({ data: saved, error: insertError } = await save(older));
+    // Some columns come with database scripts (effective dates: November 30; author positions: one account for each
+    // identifier). Until a script has run, sign-up still works and only those values are not saved.
+    const newer = [["terms_effective_date", "privacy_effective_date"], ["pmid_author_positions"]];
+    const row: Record<string, unknown> = { ...record };
+    let { data: saved, error: insertError } = await save(row);
+    for (let attempt = 0; attempt < newer.length && insertError; attempt++) {
+      const message = insertError.message;
+      const missing = newer.find((columns) => columns.some((column) => column in row && message.includes(column)));
+      if (!missing) break;
+      console.warn(`Sign-up saved without ${missing.join(" and ")}: a database script has not been run yet.`);
+      for (const column of missing) delete row[column];
+      ({ data: saved, error: insertError } = await save(row));
     }
     if (insertError || !saved) throw insertError ?? new Error("The sign-up form was not saved.");
 

@@ -21,6 +21,11 @@ export function profileLinkProblem(site: ProfileSite): string {
   return `${label}: paste your profile link from ${domain}, like ${example}`;
 }
 
+// The part that says whose profile it is. Each one may be on only one account (the database: d2p_profile_key).
+const hasProfilePart = (site: ProfileSite, url: URL) =>
+  site === "scholar" ? Boolean(url.searchParams.get("user"))
+    : (site === "linkedin" ? /^\/+in\/+[^/]+/i : /^\/+profile\/+[^/]+/i).test(url.pathname);
+
 /** Checks a link that has already been through withHttps. */
 export function isProfileLink(site: ProfileSite, value: string): boolean {
   if (/\s/.test(value)) return false; // the database refuses spaces too
@@ -28,7 +33,8 @@ export function isProfileLink(site: ProfileSite, value: string): boolean {
     const url = new URL(value);
     const domain: string = PROFILE_SITES[site].domain;
     return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
-      && (url.hostname === domain || url.hostname.endsWith(`.${domain}`));
+      && (url.hostname === domain || url.hostname.endsWith(`.${domain}`))
+      && hasProfilePart(site, url);
   } catch {
     return false;
   }

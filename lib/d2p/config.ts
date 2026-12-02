@@ -40,4 +40,4 @@ export const labelFor = (options: string[][], value: string) => options.find(([k
 export const AIRPORT_NAMES: Record<string, string> = { ORD: "Chicago O'Hare", STL: "St. Louis", DEL: "Delhi" };
 
 // A licensed reviewer must re-verify every help line before launch.
-export const HELP_LINES = "US 988 · Canada 988 · India Tele-MANAS 14416 · 911 or 112";
+export const HELP_LINES = "US 988 · Canada 988 · India 14416 · 911 or 112";

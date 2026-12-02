@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { pubmedAuthorCheck } from "@/lib/credentials/liveVerify";
+import { pubmedAuthorMatch } from "@/lib/credentials/liveVerify";
+import { PROFILE_TAKEN } from "@/lib/d2p/identity";
 import { adminClient } from "@/lib/d2p/admin";
 import { requireAcceptedMember } from "@/lib/d2p/member";
 
@@ -14,12 +15,20 @@ export async function POST() {
   if (error || !profile) return NextResponse.json({ error: "Your profile could not be read." }, { status: 503 });
   if (!profile.pubmed_id) return NextResponse.json({ error: "Add a PubMed ID first." }, { status: 400 });
 
-  const result = await pubmedAuthorCheck(profile.pubmed_id, profile.display_name);
+  const { check: result, positions } = await pubmedAuthorMatch(profile.pubmed_id, profile.display_name);
   if (result !== "unavailable") {
-    // only for the name and ID that were checked
-    const saved = await admin.from("doc2postdoc_profiles").update({ pubmed_verified_at: result === "match" ? new Date().toISOString() : null })
-      .eq("id", member.user.id).eq("pubmed_id", profile.pubmed_id).eq("display_name", profile.display_name);
-    if (saved.error) return NextResponse.json({ error: "The result could not be saved. Please try again." }, { status: 503 });
+    // only for the name and ID that were checked; one account for each author of a paper
+    const claim = await admin.rpc("d2p_set_pubmed_match", {
+      member: member.user.id, p_pmid: profile.pubmed_id, p_name: profile.display_name, positions,
+    });
+    if (claim.data === "taken") return NextResponse.json({ error: PROFILE_TAKEN }, { status: 409 });
+    let failed: { message: string } | null = claim.error;
+    // before the database script has run, the result is saved the earlier way
+    if (failed && /d2p_set_pubmed_match/.test(failed.message)) {
+      failed = (await admin.from("doc2postdoc_profiles").update({ pubmed_verified_at: result === "match" ? new Date().toISOString() : null })
+        .eq("id", member.user.id).eq("pubmed_id", profile.pubmed_id).eq("display_name", profile.display_name)).error;
+    }
+    if (failed) return NextResponse.json({ error: "The result could not be saved. Please try again." }, { status: 503 });
   }
   return NextResponse.json({ result });
 }

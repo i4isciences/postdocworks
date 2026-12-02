@@ -1,13 +1,13 @@
 // On-screen text from "Consent and Notice Wording: eyewee and Doc2Postdoc members" (November 26, 2026): "Use this
 // text exactly as written." A change here needs a matching change in the published documents.
 
-// Keep in step with d2p_legal_current() in supabase/migrations/202611300011_legal_effective_dates.sql.
+// Keep in step with d2p_legal_current() in supabase/migrations/202612020018_legal_dates_december_2.sql.
 export const TERMS_VERSION = "v8";
 export const PRIVACY_VERSION = "v7";
-export const TERMS_EFFECTIVE_DATE = "December 1, 2026";
-export const PRIVACY_EFFECTIVE_DATE = "December 1, 2026";
+export const TERMS_EFFECTIVE_DATE = "December 2, 2026";
+export const PRIVACY_EFFECTIVE_DATE = "December 2, 2026";
 /** Set to the deployment date on the day it goes live, e.g. "December 1, 2026". Empty keeps the supplied blank lines. */
-export const LEGAL_EFFECTIVE_DATE: string = "December 1, 2026";
+export const LEGAL_EFFECTIVE_DATE: string = "December 2, 2026";
 
 // 10. Public member page switch
 export const PUBLIC_PAGE_LABEL = "Public page";

@@ -5,11 +5,11 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { Check, Lock, LoaderCircle, X } from "lucide-react";
 import { AcceptanceSentence } from "@/components/app/Acceptance";
 import { CREDENTIAL_HELP, ENDORSER_FIELD_NOTICE } from "@/lib/d2p/legal";
+import { isOrcidId } from "@/lib/d2p/orcid";
 import { isProfileLink, PROFILE_SITES, profileLinkProblem, withHttps } from "@/lib/d2p/profileLinks";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d\s-]{7,20}$/;
-const orcidPattern = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
 const pmidPattern = /^\d{4,9}$/;
 
 export type SignupRole = "phd_student" | "postdoc" | "faculty";
@@ -113,7 +113,7 @@ export function CredentialForm({ onClose, role }: { onClose: () => void; role: S
   }
 
   async function checkOrcid(value: string) {
-    if (!orcidPattern.test(value)) { setOrcidCheck({ status: "idle" }); return; }
+    if (!isOrcidId(value)) { setOrcidCheck({ status: "idle" }); return; }
     setOrcidCheck({ status: "checking" });
     try {
       const response = await fetch(`/api/verify/orcid?id=${encodeURIComponent(value)}`);
@@ -140,7 +140,7 @@ export function CredentialForm({ onClose, role }: { onClose: () => void; role: S
     applicantName.trim().length < 2 && "your full name",
     !emailPattern.test(applicantEmail) && "a valid email address",
     applicantPhone && !phonePattern.test(applicantPhone) && "a valid phone number (or leave it empty)",
-    !noPublication && orcid && (!orcidPattern.test(orcid) || orcidCheck.status === "not_found") && "a correct ORCID iD (or leave it empty)",
+    !noPublication && orcid && (!isOrcidId(orcid) || orcidCheck.status === "not_found") && "a correct ORCID iD (or leave it empty)",
     !noPublication && pmid && (!pmidPattern.test(pmid) || pmidCheck.status === "not_found") && "a correct PubMed ID (or leave it empty)",
     noPublication && (!isValidUrl(thesisLink) || !isValidUrl(conferenceLink)) && "valid thesis and conference links (or leave them empty)",
     !linkOk("linkedin", linkedin) && "a linkedin.com LinkedIn link",
@@ -318,8 +318,8 @@ export function CredentialForm({ onClose, role }: { onClose: () => void; role: S
                 <FieldWrap
                   label="ORCID iD"
                   optional
-                  error={showError("orcid", Boolean(orcid) && (!orcidPattern.test(orcid) || orcidCheck.status === "not_found"))}
-                  errorText={!orcidPattern.test(orcid) ? "Enter a valid ORCID iD, e.g. 0000-0002-1825-0097." : "No ORCID record was found for this iD."}
+                  error={showError("orcid", Boolean(orcid) && (!isOrcidId(orcid) || orcidCheck.status === "not_found"))}
+                  errorText={!isOrcidId(orcid) ? "Enter a valid ORCID iD, e.g. 0000-0002-1825-0097." : "No ORCID record was found for this iD."}
                 >
                   <input type="text" value={orcid} onChange={(e) => { setOrcid(e.target.value.trim()); setOrcidCheck({ status: "idle" }); }} onBlur={() => { touch("orcid"); void checkOrcid(orcid); }} placeholder="0000-0000-0000-0000" />
                   {orcidCheck.status === "checking" && <CheckHint check={orcidCheck} validLabel={() => ""} />}

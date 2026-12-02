@@ -27,9 +27,14 @@ export function authorsFromPubmedXml(xml: string): Author[] {
  * Name order doesn't matter, so family-name-first spellings work.
  */
 export function nameAmongAuthors(name: string, authors: Author[]): boolean {
+  return authorPositions(name, authors).length > 0;
+}
+
+/** The places on the author list (1 is the first author) that fit the member's name. Usually one. */
+export function authorPositions(name: string, authors: Author[]): number[] {
   const mine = words(name).filter((word) => !TITLES.has(word));
-  if (mine.length < 2) return false;
-  return authors.some((author) => {
+  if (mine.length < 2) return [];
+  const fits = (author: Author) => {
     const family = words(author.last);
     if (!family.length || !family.every((word) => mine.includes(word))) return false;
     const given = mine.filter((word) => !family.includes(word));
@@ -44,5 +49,6 @@ export function nameAmongAuthors(name: string, authors: Author[]): boolean {
       if (full.length) return full.includes(word) || full.join("") === word;
       return initials.startsWith(word[0]);
     });
-  });
+  };
+  return authors.flatMap((author, index) => (fits(author) ? [index + 1] : []));
 }
