@@ -44,7 +44,10 @@ export function SignInForm({ next }: { next: string }) {
         {message && <p role="alert">{message}</p>}
         <button type="submit" className="btn" disabled={busy}>Sign in</button>
         <button type="button" className="link" disabled={busy} onClick={emailLink}>Email me a sign-in link instead</button>
-        <p>New to Doc2Postdoc? <Link href="/signup"><u>Sign up</u></Link></p>
+        <div className="signup-panel">
+          <p className="signup-lead"><strong>New to Doc2Postdoc?</strong> Registration comes first. Complete it to open your dashboard.</p>
+          <Link href="/signup" className="signup-btn">Sign up</Link>
+        </div>
         <p className="muted small"><Link href="/terms">Terms of Use</Link> · <Link href="/privacy">Privacy Policy</Link></p>
       </form>
     </main>

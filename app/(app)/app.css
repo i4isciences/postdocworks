@@ -406,6 +406,16 @@ code { background: var(--soft); border-radius: 6px; padding: 4px 9px; }
 .auth-card .forgot { width: 100%; text-align: right; margin: 0; font-size: 12.5px; }
 .auth-card .forgot a { display: inline-block; padding: 6px 0; }
 
+/* Sign in: the registration form is the first step, so Sign up is the one thing that draws the eye (a calm, slow glow, never a flash) */
+.auth-card .signup-panel { width: 100%; display: grid; gap: 12px; margin-top: 10px; padding: 18px; border-radius: 14px; background: var(--soft); }
+.auth-card .signup-lead { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.auth-card .signup-lead strong { color: var(--heading); font-weight: 700; }
+.auth-card .signup-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; border-radius: 999px; background: var(--heading); color: var(--card); font-size: 15px; font-weight: 700; letter-spacing: .01em; text-decoration: none; animation: signup-glow 2.8s ease-out infinite; transition: transform .18s ease; }
+.auth-card .signup-btn:hover { transform: translateY(-1px); }
+.auth-card .signup-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@keyframes signup-glow { 0% { box-shadow: 0 0 0 0 rgba(244, 167, 37, .55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(244, 167, 37, 0); } }
+@media (prefers-reduced-motion: reduce) { .auth-card .signup-btn { animation: none; box-shadow: 0 0 0 3px rgba(244, 167, 37, .55); transition: none; } .auth-card .signup-btn:hover { transform: none; } }
+
 /* "Your details" on the profile page */
 .detail-group { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 12px; }
 .detail-group h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; }
