@@ -86,6 +86,16 @@ export function Check({ checked, onChange, disabled, children }: { checked: bool
   );
 }
 
+/** The calm stop at the last step of a service that has not opened yet. Nothing is sent. */
+export function OpeningSoon({ name, saved }: { name: string; saved?: boolean }) {
+  return (
+    <section className="soon" role="status">
+      <h2>We&apos;re opening soon</h2>
+      <p>{name} isn&apos;t taking requests just yet, so nothing has been sent.{saved ? " Your draft is saved." : ""} Thank you for exploring.</p>
+    </section>
+  );
+}
+
 export function StepHeader({ step, kicker, title, sub }: { step: number; kicker?: string; title: string; sub?: string }) {
   return (
     <header className="step-head">

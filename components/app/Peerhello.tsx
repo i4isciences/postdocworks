@@ -5,7 +5,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { MEMBER_PRICE, REACH, SAY_HELLO, SERVICES, STAGES } from "@/lib/d2p/config";
 import { DOC2POSTDOC_PILLAR_NAMES } from "@/lib/doc2postdoc/taxonomy";
 import { Card, memberLabel, post, rpc, useMe, useView, type Profile } from "./data";
-import { Avatar, Check, Chip, Loading, ReportBlock, StepHeader } from "./ui";
+import { Avatar, Check, Chip, Loading, OpeningSoon, ReportBlock, StepHeader } from "./ui";
 import { say } from "./speech";
 
 // The Peerhello step-by-step design (October 21, 2026): ten screens, one for each step. The words on each screen
@@ -92,14 +92,14 @@ export function Peerhello() {
   } else if (screen?.name === "connect") {
     body = <>{<Connect people={people} focus={screen.id} onBlocked={reload} />}<p className="peer-back"><button type="button" className="link" onClick={() => go({ name: "people" })}>← People in your field</button> <button type="button" className="link" onClick={ask}>{SAY_HELLO} →</button></p></>;
   } else if (screen?.name === "ask") {
-    body = <>{<Ask view={hello} blocked={!verified || !me.open.matching || Boolean(mine?.status === "open")} onSent={() => go(null)} onCancel={home} />}{back}</>;
+    body = <>{<Ask view={hello} blocked={(me.open.matching && !verified) || Boolean(mine?.status === "open")} onSent={() => go(null)} onCancel={home} />}{back}</>;
   } else {
     // Step 1: the service page
     const names = (people.data ?? []).slice(0, 3);
     body = (
       <>
         <StepHeader step={1} title={SERVICES.matching.name} sub="Find the right person fast." />
-        {!me.open.matching && <p className="peer-note">Matching is switched off until launch. You can set up your profile and connections now.</p>}
+        {!me.open.matching && <p className="peer-note">{SERVICES.matching.name} opens soon. You can explore every step and set up your profile now.</p>}
         {(incoming.length > 0 || waitingSession || mine) && (
           <p className="peer-note">
             {incoming.length > 0 ? "Someone says hello to you." : waitingSession ? `Your session with ${waitingSession.partner.name} is waiting.` : mine?.status === "open" ? "Your hello is waiting for a reply." : "Nobody answered your last hello."}
@@ -110,9 +110,9 @@ export function Peerhello() {
           <section className="panel">
             <h2>{SAY_HELLO}</h2>
             <p className="muted">Ask for a quick chat with someone in your field. Your accepted connections are asked first, for 2 hours.</p>
-            <button type="button" className="btn" disabled={!verified || !me.open.matching || mine?.status === "open"} onClick={ask}>{SAY_HELLO}</button>
+            <button type="button" className="btn" disabled={(me.open.matching && !verified) || mine?.status === "open"} onClick={ask}>{SAY_HELLO}</button>
             <Check checked={me.profile.say_hello_opt_in} onChange={setOptIn}>Let people say hello to me</Check>
-            {!verified && <p className="muted small">{SAY_HELLO} opens once you are <Link href="/dashboard/profile#identity">ORCID-verified</Link>.</p>}
+            {me.open.matching && !verified && <p className="muted small">{SAY_HELLO} opens once you are <Link href="/dashboard/profile#identity">ORCID-verified</Link>.</p>}
           </section>
           <section className="panel">
             <h2><button type="button" className="card-link" onClick={() => go({ name: "people" })}>People in your field</button></h2>
@@ -328,6 +328,7 @@ function Ask({ view, blocked, onSent, onCancel }: { view: HelloView; blocked: bo
   const [field, setField] = useState(me.profile.pillar || DOC2POSTDOC_PILLAR_NAMES[0]);
   // The design pack's default; the member can narrow it.
   const [reach, setReach] = useState("world");
+  const [soon, setSoon] = useState(false);
   return (
     <>
       <StepHeader step={5} title={SAY_HELLO} sub="Choose your field and how far to reach." />
@@ -342,10 +343,11 @@ function Ask({ view, blocked, onSent, onCancel }: { view: HelloView; blocked: bo
         </div>
         <p className="muted">Your accepted connections are asked first, all at once, for 2 hours. First to accept wins. No pressure wording, no penalty for saying no.</p>
         <p className="actions">
-          <button type="button" className="btn" disabled={blocked || view.busy} onClick={async () => { if (await view.act(() => rpc("d2p_say_hello", { f: field, reach }))) onSent(); }}>{SAY_HELLO}</button>
+          <button type="button" className="btn" disabled={blocked || view.busy} onClick={async () => { if (!me.open.matching) { setSoon(true); return; } if (await view.act(() => rpc("d2p_say_hello", { f: field, reach }))) onSent(); }}>{SAY_HELLO}</button>
           <button type="button" className="btn outline" onClick={onCancel}>Cancel</button>
         </p>
-        {!me.profile.orcid_verified_at && <p className="muted small">{SAY_HELLO} opens once you are <Link className="link" href="/dashboard/profile#identity">ORCID-verified</Link>.</p>}
+        {soon && !me.open.matching && <OpeningSoon name={SERVICES.matching.name} />}
+        {me.open.matching && !me.profile.orcid_verified_at && <p className="muted small">{SAY_HELLO} opens once you are <Link className="link" href="/dashboard/profile#identity">ORCID-verified</Link>.</p>}
       </section>
     </>
   );
