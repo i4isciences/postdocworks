@@ -40,6 +40,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // a pop-up message closes by itself, so an old one never sits over the next screen
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 8000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   // only the newest answer is shown (an older refresh can arrive late)
   const asked = useRef(0);
   const refresh = useCallback(async () => {
