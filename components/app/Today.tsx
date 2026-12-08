@@ -67,7 +67,12 @@ export function Today() {
     </Link>
   );
   const airport = me.trip ? AIRPORT_NAMES[me.trip.airport] ?? me.trip.airport : "";
-  const tripCard = me.trip ? (
+  const tripCard = !me.open.landra ? (
+    <Link href={SERVICES.travel.href} className="panel link-card">
+      <strong>{SERVICES.travel.name}</strong>
+      <span className="muted">Opening soon.</span>
+    </Link>
+  ) : me.trip ? (
     <Link href={SERVICES.travel.href} className="panel link-card">
       <strong>{SERVICES.travel.name} · step {me.trip.step} of 10</strong>
       <span className="muted">{TRIP_STEPS[me.trip.step - 1] ?? "Trip"} form for {TRAVELLERS[me.trip.who] ?? "your trip"}{me.trip.arrival ? ` arriving ${dayLabel(me.trip.arrival)}` : ""}{airport ? ` (${airport})` : ""}.</span>
@@ -164,8 +169,8 @@ export function Today() {
         </Link>
         <Link href={SERVICES.travel.href} className="service orange">
           <strong>{SERVICES.travel.name}</strong>
-          {me.trip ? <><span>Trip · Match · Pickup · Done</span><span className="muted">Safety check first, contact sharing after.</span></> : <span>For parents arriving from abroad.</span>}
-          <em>{me.trip ? "Continue trip form →" : "Learn how it works →"}</em>
+          {me.trip && me.open.landra ? <><span>Trip · Match · Pickup · Done</span><span className="muted">Safety check first, contact sharing after.</span></> : <span>For parents arriving from abroad.</span>}
+          <em>{!me.open.landra ? "Opening soon" : me.trip ? "Continue trip form →" : "Learn how it works →"}</em>
         </Link>
         {!faculty && (
           <Link href={SERVICES.eyewee.href} className="service teal">

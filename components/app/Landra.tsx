@@ -52,7 +52,14 @@ const shortName = (airports: Airport[], code: string) => airportOf(airports, cod
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const stageName = (stage: string) => (stage === "doc1" || stage === "doc2" ? "PhD student" : STAGES.find((item) => item.code === stage)?.label ?? "Member");
 
+/** While the "landra" switch is off the page only says it opens soon; nothing else is shown or loaded. */
 export function Landra() {
+  const { me } = useMe();
+  if (!me.open.landra) return <div className="peer landra"><OpeningSoon name={SERVICES.travel.name} /></div>;
+  return <LandraService />;
+}
+
+function LandraService() {
   const { me } = useMe();
   const view = useView<State>("d2p_landra_state", 4000);
   const [screen, setScreen] = useState<Screen>(null);
@@ -65,7 +72,6 @@ export function Landra() {
 
   return (
     <div className="peer landra">
-      {!me.open.landra && <p className="peer-note">{SERVICES.travel.name} opens soon. You can explore every step and save a draft trip now.</p>}
       {shown !== "help" && data.helping.some((trip) => trip.status !== "completed") && (
         <p className="peer-note">You are helping a family. <button type="button" className="link" onClick={() => go("help")}>Open that trip</button></p>
       )}
