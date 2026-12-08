@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { expiredCookieNames, liveCookies, sessionCookieWrites } from "@/lib/d2p/sessionCookie";
 import { NextResponse, type NextRequest } from "next/server";
 
-const SESSION_PATHS = /^\/(dashboard|complete-profile|verify-credential|connect|start|signin|signup|accept|endorsements|forgot-password|reset-password|api\/(doc2postdoc|d2p|orcid|eyewee-link))(\/|$)/;
+const SESSION_PATHS = /^\/(dashboard|complete-profile|verify-credential|connect|start|signin|signup|accept|endorsements|forgot-password|reset-password|api\/(doc2postdoc|d2p|orcid|eyewee-link|sso))(\/|$)/;
 
 /** Another website must not be able to make a signed-in member's browser change anything. */
 function crossSite(request: NextRequest): boolean {

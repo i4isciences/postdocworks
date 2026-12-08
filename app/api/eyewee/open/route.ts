@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { eyeweeUrl } from "@/lib/eyewee/link";
+import { eyeweeUrl, ssoConfigured } from "@/lib/eyewee/link";
 import { requireDoc2PostdocUser } from "@/lib/doc2postdoc/server";
 
 // Every link from the dashboard into eyewee goes through here, so eyewee's address lives in one
@@ -27,5 +27,11 @@ export async function GET(request: NextRequest) {
   // eyewee puts the question in its message box; the member presses send there.
   const prompt = request.nextUrl.searchParams.get("prompt")?.trim().slice(0, 500);
   if (prompt && target.pathname === "/home") target.searchParams.set("prompt", prompt);
+  // signed in here means signed in there: eyewee collects the sign-in on the way to the page
+  if (user && ssoConfigured()) {
+    const start = new URL("/api/auth/d2p/start", base);
+    start.searchParams.set("next", target.pathname + target.search);
+    return NextResponse.redirect(start);
+  }
   return NextResponse.redirect(target);
 }

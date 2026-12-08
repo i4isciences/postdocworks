@@ -100,8 +100,8 @@ export function Shell({ children }: { children: ReactNode }) {
     window.localStorage.setItem("d2p-theme", root.dataset.theme);
   }
   async function signOut() {
-    await fetch("/api/doc2postdoc/auth", { method: "DELETE" });
-    window.location.assign("/signin");
+    const result = await fetch("/api/doc2postdoc/auth", { method: "DELETE" }).then((response) => response.json()).catch(() => ({})) as { next?: string };
+    window.location.assign(result.next || "/signin");
   }
 
   return (
