@@ -5,6 +5,11 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { post } from "@/components/app/data";
 
+// so "Forgot password?" starts with the address already typed (kept in this tab only, never in the web address)
+function rememberTyped(email: string) {
+  try { window.sessionStorage.setItem("d2p-email", email); } catch { /* private browsing: the box starts empty */ }
+}
+
 export function SignInForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +45,7 @@ export function SignInForm({ next }: { next: string }) {
         <h1>Sign in</h1>
         <label className="field"><span className="field-label">Email address</span><input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         <label className="field"><span className="field-label">Password</span><input required minLength={8} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-        <p className="forgot"><Link href="/forgot-password"><u>Forgot password?</u></Link></p>
+        <p className="forgot"><Link href="/forgot-password" onClick={() => rememberTyped(email)}><u>Forgot password?</u></Link></p>
         {message && <p role="alert">{message}</p>}
         <button type="submit" className="btn" disabled={busy}>Sign in</button>
         <button type="button" className="link" disabled={busy} onClick={emailLink}>Email me a sign-in link instead</button>

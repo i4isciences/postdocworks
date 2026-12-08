@@ -3,6 +3,7 @@ import { createDoc2PostdocServerClient } from "../../../../lib/doc2postdoc/serve
 import { tooMany } from "@/lib/d2p/rateLimit";
 import { sendAuthEmail } from "@/lib/d2p/authEmail";
 import { rememberMember } from "@/lib/d2p/returning";
+import { eyeweeUrl, mintSignOutToken, ssoConfigured } from "@/lib/eyewee/link";
 
 export async function GET() {
   const supabase = await createDoc2PostdocServerClient();
@@ -77,8 +78,11 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const supabase = await createDoc2PostdocServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
   // this device only: logging out on a laptop leaves the phone signed in
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) return NextResponse.json({ error: "Unable to sign out." }, { status: 500 });
-  return NextResponse.json({ success: true });
+  // one login for both apps, so one log-out: the browser passes by eyewee to end the session there too
+  const next = user?.email && ssoConfigured() ? `${eyeweeUrl()}/api/auth/d2p/signout?token=${encodeURIComponent(mintSignOutToken(user.email))}` : undefined;
+  return NextResponse.json({ success: true, next });
 }

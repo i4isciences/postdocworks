@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ConfirmEmailClient } from "./ConfirmEmailClient";
+import { Logo } from "@/components/app/ui";
 
 export const metadata: Metadata = {
   title: "Confirm your email | Doc2Postdoc",
@@ -16,8 +17,9 @@ export default async function ConfirmEmailPage({
   if (!tokenHash) {
     return (
       <VerifyShell>
-        <h1>This link is missing a verification code.</h1>
-        <p>Return to your credential application and request a new verification email.</p>
+        <h1>This link is incomplete</h1>
+        <p>Open the newest email from Doc2Postdoc and use its button, or ask for a new one.</p>
+        <p><a href="/signin"><u>Sign in</u></a> · <a href="/forgot-password"><u>Reset my password</u></a></p>
       </VerifyShell>
     );
   }
@@ -44,7 +46,7 @@ export default async function ConfirmEmailPage({
 function VerifyShell({ children }: { children: ReactNode }) {
   return (
     <main className="verify-shell">
-      <div className="verify-card">{children}</div>
+      <div className="verify-card"><p><Logo width={170} /></p>{children}</div>
     </main>
   );
 }

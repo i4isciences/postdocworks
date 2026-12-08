@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { post } from "@/components/app/data";
 import { Logo } from "@/components/app/ui";
 
@@ -11,6 +11,13 @@ export function ForgotForm({ expired }: { expired: boolean }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(expired ? "That link has expired. Ask for a new one." : "");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try { const typed = window.sessionStorage.getItem("d2p-email"); if (typed) setEmail((current) => current || typed); } catch { /* nothing to carry over */ }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function run(task: () => Promise<void>, fallback: string) {
     setBusy(true); setMessage("");
@@ -48,6 +55,7 @@ export function ForgotForm({ expired }: { expired: boolean }) {
           {message && <p role="alert">{message}</p>}
           <button type="submit" className="btn" disabled={busy || code.length < 6}>Continue</button>
           <button type="button" className="link" disabled={busy} onClick={() => { setSent(false); setCode(""); setMessage(""); }}>Send it again or use another email</button>
+          <p><Link href="/signin"><u>Back to sign in</u></Link></p>
         </form>
       )}
     </main>

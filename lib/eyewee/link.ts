@@ -20,6 +20,19 @@ export function linkConfigured(): boolean {
   return Boolean(eyeweeUrl() && secret());
 }
 
+/** One login for both apps. Off until EYEWEE_SSO=on (turn it on only after both apps with this code are deployed). */
+export const ssoConfigured = () => process.env.EYEWEE_SSO === "on" && linkConfigured();
+
+function signed(data: Record<string, unknown>, seconds: number): string {
+  if (!secret()) throw new Error("DOC2POSTDOC_LINK_SECRET is not set.");
+  const payload = Buffer.from(JSON.stringify({ ...data, exp: Date.now() + seconds * 1000 })).toString("base64url");
+  return `${payload}.${createHmac("sha256", secret()).update(payload).digest("base64url")}`;
+}
+/** Tells eyewee who is signed in here: one minute, and only for the browser that holds `state`. */
+export const mintSsoToken = (email: string, state: string) => signed({ aud: "eyewee-sso", email: email.toLowerCase(), state }, 60);
+/** Lets a log-out here end the same person's eyewee session. */
+export const mintSignOutToken = (email: string) => signed({ aud: "eyewee-signout", email: email.toLowerCase() }, 60);
+
 export function mintLinkToken(userId: string, state: string): string {
   if (!secret()) throw new Error("DOC2POSTDOC_LINK_SECRET is not set.");
   const payload = Buffer.from(JSON.stringify({ aud: "eyewee-link", userId, state, exp: Date.now() + TOKEN_TTL_SECONDS * 1000 })).toString("base64url");

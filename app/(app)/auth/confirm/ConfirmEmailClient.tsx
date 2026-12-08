@@ -45,9 +45,11 @@ export function ConfirmEmailClient({
   if (status === "error") {
     return (
       <div className="verify-body">
-        <h1>This link is invalid or has expired.</h1>
+        <h1>{page(next) === "reset" ? "This reset link no longer works" : "This link no longer works"}</h1>
         <p>{error}</p>
-        <a className="verify-submit" href="/signin">Sign in <ArrowRight size={16} /></a>
+        {page(next) === "reset"
+          ? <><a className="verify-submit" href="/forgot-password">Send me a new reset link <ArrowRight size={16} /></a><p><a href="/signin"><u>Back to sign in</u></a></p></>
+          : <a className="verify-submit" href="/signin">Sign in <ArrowRight size={16} /></a>}
       </div>
     );
   }
