@@ -54,7 +54,7 @@ const stageName = (stage: string) => (stage === "doc1" || stage === "doc2" ? "Ph
 
 export function Landra() {
   const { me } = useMe();
-  const view = useView<State>("d2p_landra_state", 15000);
+  const view = useView<State>("d2p_landra_state", 4000);
   const [screen, setScreen] = useState<Screen>(null);
   if (!view.data) return <div className="peer landra"><Loading error={view.error} /></div>;
   const data = view.data;
@@ -558,7 +558,7 @@ function PickupDay({ trip, view, onWalk }: { trip: Trip; view: View; onWalk: () 
           <p className={`flight ${trip.flight_status || "unknown"}`}>
             {trip.flight_status === "landed" && trip.flight_status_at ? `Landed, reported ${clock(trip.flight_status_at)}` : FLIGHT.find(([key]) => key === trip.flight_status)?.[1] ?? "No flight status yet"}
           </p>
-          <p className="muted small">{trip.flightReportedBy ? `Reported by ${trip.flightReportedBy}. ` : ""}A live flight feed is not connected. Check your airline.</p>
+          <p className="muted small">{trip.flightReportedBy ? `Reported by ${trip.flightReportedBy.replace(/\.$/, "")}. ` : ""}A live flight feed is not connected. Check your airline.</p>
           <p className="chips">{FLIGHT.map(([key, label]) => <button type="button" key={key} className={trip.flight_status === key ? "chip chip-green" : "chip chip-grey"} aria-pressed={trip.flight_status === key} disabled={view.busy} onClick={() => day(`flight_${key}`)}>{label}</button>)}</p>
           <p className="muted">Main: {main}<br />Backup: {backup}<br />Window: {trip.meeting_window}</p>
           <p className="stack">

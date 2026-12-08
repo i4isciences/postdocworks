@@ -84,10 +84,21 @@ export function useView<T>(fn: string, everyMs = 0) {
     } catch (loadError) { if (mine === asked.current) setError(loadError instanceof Error ? loadError.message : "Unable to load."); }
   }, [fn]);
 
+  // Live screens: refresh often while the tab is in view, not at all while it is hidden, and at once on return.
+  // A tick is skipped while the one before it is still waiting, so a slow connection never piles requests up.
   useEffect(() => {
     const first = setTimeout(() => { void load(); }, 0);
-    const timer = everyMs ? setInterval(() => { void load(); }, everyMs) : undefined;
-    return () => { clearTimeout(first); if (timer) clearInterval(timer); };
+    if (!everyMs) return () => clearTimeout(first);
+    let waiting = false;
+    const tick = () => {
+      if (waiting || document.visibilityState === "hidden") return;
+      waiting = true;
+      void load().finally(() => { waiting = false; });
+    };
+    const timer = setInterval(tick, everyMs);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("online", tick);
+    return () => { clearTimeout(first); clearInterval(timer); document.removeEventListener("visibilitychange", tick); window.removeEventListener("online", tick); };
   }, [load, everyMs]);
 
   const act = useCallback(async (action: () => Promise<unknown>, success?: string) => {

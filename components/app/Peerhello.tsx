@@ -52,7 +52,7 @@ function reachPlace(reach: string, profile: Profile) {
 
 export function Peerhello() {
   const { me, refresh, notice } = useMe();
-  const hello = useView<HelloState>("d2p_hello_state", 10000);
+  const hello = useView<HelloState>("d2p_hello_state", 3000);
   const people = useView<Person[]>("d2p_people", 60000);
   const [screen, setScreen] = useState<Screen>(null);
   const verified = Boolean(me.profile.orcid_verified_at);
@@ -256,7 +256,7 @@ function People({ view, onBlocked, onOpen, onProfile }: { view: PeopleView; onBl
 /** Step 4: Connect with someone. */
 function Connect({ people, focus, onBlocked }: { people: PeopleView; focus?: string; onBlocked: () => void }) {
   const { me } = useMe();
-  const view = useView<NetworkData>("d2p_network", 15000);
+  const view = useView<NetworkData>("d2p_network", 4000);
   const blocked = () => { void view.load(); onBlocked(); };
   const act = (id: string, action: string) => view.act(async () => { await rpc("d2p_connection_action", { connection: id, action }); await people.load(); });
   const pending = view.data?.connections.filter((item) => item.status === "pending") ?? [];
