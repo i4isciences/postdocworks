@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { isFaculty, rpc, useMe, useView } from "./data";
+import { rpc, useView } from "./data";
 import { askEyeweeHref, openEyeweeHref } from "./eyeweeLinks";
 import { Chip, dayLabel, Eye, Loading, Note } from "./ui";
 
@@ -16,7 +16,6 @@ const TOOLS = [
 
 /** eyewee's page in the dashboard: the way into the eyewee app, and the account link. */
 export function Eyewee({ available }: { available: boolean }) {
-  const { me } = useMe();
   const [question, setQuestion] = useState("");
 
   function ask(event: FormEvent) {
@@ -31,7 +30,7 @@ export function Eyewee({ available }: { available: boolean }) {
         <div><h1>eyewee</h1><p className="muted">The helper in the middle. It speeds up your work; it never replaces you.</p></div>
       </header>
 
-      {isFaculty(me.profile) ? <Note>Coming soon: eyewee AI is not on for faculty accounts yet.</Note> : !available ? <Note>eyewee is not connected to this site yet.</Note> : (
+      {!available ? <Note>eyewee is not connected to this site yet.</Note> : (
         <>
           <form className="ask-bar" onSubmit={ask}>
             <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask eyewee: find gaps, draft a letter, prepare a talk…" aria-label="Ask eyewee" />

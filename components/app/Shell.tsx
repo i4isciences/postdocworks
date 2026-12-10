@@ -122,7 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <p className="nav-group">Services</p>
             {nav(SERVICES.matching.href, SERVICES.matching.name)}
             {nav(SERVICES.travel.href, SERVICES.travel.name)}
-            {nav(SERVICES.eyewee.href, SERVICES.eyewee.name, isFaculty(me.profile) ? "Coming soon" : undefined)}
+            {nav(SERVICES.eyewee.href, SERVICES.eyewee.name)}
             <p className="nav-soon">More services coming soon</p>
             <p className="nav-group">You</p>
             {nav("/dashboard/network", "My network", me.network.total)}
@@ -206,7 +206,7 @@ function RightRail({ me }: { me: Me }) {
         {activity.length === 0 ? <p className="muted">Nothing yet. Your first steps will show here.</p>
           : <ul className="activity">{activity.slice(0, 3).map((item) => <li key={item.key}><Link href={item.href}>{item.title} <span className="muted">{item.when}</span></Link></li>)}</ul>}
       </section>
-      {!isFaculty(me.profile) && <section className="panel center rail-eyewee">
+      <section className="panel center rail-eyewee">
         <p className="eyebrow">eyewee</p>
         <Eye size={104} />
         <p className="says">{line}</p>
@@ -218,7 +218,7 @@ function RightRail({ me }: { me: Me }) {
         <p className="muted fine">{speech.supported ? "Hold the button and speak. Your words open in eyewee." : "Voice is not supported in this browser. Type to eyewee instead."}</p>
         {/* what eyewee does at its limit (eyewee lib/eyewee/limits.ts: 20 AI messages in any 24 hours) */}
         <p className="muted fine">eyewee allows 20 AI messages in any rolling 24 hours. At the limit it stops answering new ones and tells you when you can send again.</p>
-      </section>}
+      </section>
       <section className="panel rail-help">
         <p className="eyebrow">Need help?</p>
         <p className="muted">On every chat. Report and Block are always one tap away.</p>

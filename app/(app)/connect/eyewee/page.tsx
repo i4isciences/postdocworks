@@ -15,8 +15,6 @@ export default async function ConnectEyeweePage({ searchParams }: { searchParams
   if (!user) redirect(`/signin?next=${encodeURIComponent(valid ? `/connect/eyewee?state=${state}` : "/dashboard/eyewee")}`);
   const { data: accepted } = await supabase.rpc("d2p_my_acceptance");
   if (accepted !== true) redirect(`/accept?next=${encodeURIComponent(valid ? `/connect/eyewee?state=${state}` : "/dashboard/eyewee")}`);
-  const { data: profile } = await supabase.from("doc2postdoc_profiles").select("role, stage_code").eq("id", user.id).single();
-  const faculty = profile?.role === "faculty" || profile?.stage_code === "faculty";
   // Off until Ranjit writes "go". The database enforces it; anything but a clear yes counts as off.
   const open = (await supabase.rpc("d2p_eyewee_connect_open")).data === true;
 
@@ -25,9 +23,7 @@ export default async function ConnectEyeweePage({ searchParams }: { searchParams
       <section className="auth-card wide">
         <Logo />
         <h1>{CONNECT_EYEWEE.title}</h1>
-        {faculty ? (
-          <p>Coming soon: eyewee is not on for faculty accounts yet.</p>
-        ) : !open ? (
+        {!open ? (
           <p>Connecting to eyewee is not on yet.</p>
         ) : !linkConfigured() ? (
           <p>The eyewee connection is not set up yet.</p>

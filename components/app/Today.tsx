@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { AIRPORT_NAMES, SAY_HELLO, SERVICES } from "@/lib/d2p/config";
-import { isFaculty, memberLabel, rpc, useMe } from "./data";
+import { memberLabel, rpc, useMe } from "./data";
 import { askEyeweeHref } from "./eyeweeLinks";
 import { dayLabel } from "./ui";
 
@@ -34,8 +34,6 @@ export function Today() {
   const [why, setWhy] = useState(false);
   const [papers, setPapers] = useState(0);
   const hello = useSyncExternalStore(subscribe, greeting, () => "Hello");
-  // eyewee AI messages are off for faculty until Ran decides (fix list, item 15)
-  const faculty = isFaculty(me.profile);
   const linked = Boolean(me.profile.orcid_id || me.profile.pubmed_id);
   const first = me.profile.display_name.split(" ")[0] || "there";
   const isNew = !linked && !me.hero;
@@ -47,13 +45,12 @@ export function Today() {
   const chip = me.profile.orcid_verified_at ? "✓ ORCID-verified" : me.status === "verified" ? `✓ ${memberLabel(true)}` : "Not yet verified";
 
   useEffect(() => {
-    if (faculty) return;
     let live = true;
     fetch("/api/d2p/found").then((response) => (response.ok ? response.json() : null))
       .then((data: { papers?: number } | null) => { if (live && data?.papers) setPapers(data.papers); })
       .catch(() => undefined);
     return () => { live = false; };
-  }, [faculty]);
+  }, []);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -83,7 +80,7 @@ export function Today() {
       <span className="muted">Parents coming from abroad? Start a trip when you are ready.</span>
     </Link>
   );
-  const foundCard = !faculty && (
+  const foundCard = (
     <a href={askEyeweeHref("Find gaps in my field")} className="panel link-card">
       <strong>{papers ? "eyewee found something" : "eyewee can look for gaps"}</strong>
       <span className="muted">{papers ? `${NUMBERS[papers] ?? papers} new paper${papers === 1 ? "" : "s"} in your field since last week. Open Gap Finder?` : "Check a finding against PubMed and public datasets. Open Gap Finder?"}</span>
@@ -97,15 +94,13 @@ export function Today() {
         <p className="muted">{isNew ? "Two quick steps to get started." : me.hero ? "You have one thing that needs you today." : "Nothing needs you right now."}</p>
       </header>
 
-      {!faculty && (
-        <div className="ask">
-          <form className="ask-bar" onSubmit={submit}>
-            <input value={ask} onChange={(event) => setAsk(event.target.value)} placeholder="Ask eyewee: find gaps, draft a letter, prepare a talk…" aria-label="Ask eyewee" />
-            <button type="submit" className="btn">Ask eyewee</button>
-          </form>
-          <p className="prompts">{PROMPTS.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</p>
-        </div>
-      )}
+      <div className="ask">
+        <form className="ask-bar" onSubmit={submit}>
+          <input value={ask} onChange={(event) => setAsk(event.target.value)} placeholder="Ask eyewee: find gaps, draft a letter, prepare a talk…" aria-label="Ask eyewee" />
+          <button type="submit" className="btn">Ask eyewee</button>
+        </form>
+        <p className="prompts">{PROMPTS.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</p>
+      </div>
 
       {showWelcome && (
         <section className="hero">
@@ -153,7 +148,7 @@ export function Today() {
         <Stat label="Profile" value={`${me.percent}%`} share={me.percent / 100} note={!linked ? "Link ORCID to continue" : left ? `${count(left, "field")} left` : "Complete"} href="/dashboard/profile" />
         <Stat label="Platform-Proven" value={`${me.points90} of 100`} share={me.points90 / 100} note={isNew ? "Points in the last 90 days" : "Points, last 90 days"} href="/dashboard/profile#badges" />
         <Stat label={SAY_HELLO} value={String(me.sessionsMonth)} share={me.sessionsMonth / 6} note="sessions this month" href={SERVICES.matching.href} />
-        {!faculty && <Stat label="eyewee points" value={`${me.eyeweePoints} of 10`} share={me.eyeweePoints / 10} note="most you can earn here" href={SERVICES.eyewee.href} />}
+        <Stat label="eyewee points" value={`${me.eyeweePoints} of 10`} share={me.eyeweePoints / 10} note="most you can earn here" href={SERVICES.eyewee.href} />
       </div>
 
       <div className="plan-strip">
@@ -172,13 +167,11 @@ export function Today() {
           {me.trip && me.open.landra ? <><span>Trip · Match · Pickup · Done</span><span className="muted">Safety check first, contact sharing after.</span></> : <span>For parents arriving from abroad.</span>}
           <em>{!me.open.landra ? "Opening soon" : me.trip ? "Continue trip form →" : "Learn how it works →"}</em>
         </Link>
-        {!faculty && (
-          <Link href={SERVICES.eyewee.href} className="service teal">
-            <strong>eyewee</strong>
-            {started ? <><span>Gap Finder · Deck Studio</span><span className="muted">Your public papers and datasets, found by ORCID.</span></> : <span>Gap Finder and Deck Studio.</span>}
-            <em>{started ? "Open eyewee →" : "Meet eyewee →"}</em>
-          </Link>
-        )}
+        <Link href={SERVICES.eyewee.href} className="service teal">
+          <strong>eyewee</strong>
+          {started ? <><span>Gap Finder · Deck Studio</span><span className="muted">Your public papers and datasets, found by ORCID.</span></> : <span>Gap Finder and Deck Studio.</span>}
+          <em>{started ? "Open eyewee →" : "Meet eyewee →"}</em>
+        </Link>
       </div>
     </>
   );

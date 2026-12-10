@@ -5,7 +5,7 @@ import "./landing.css";
 
 export const metadata: Metadata = {
   title: "Doc2Postdoc | Where the next step has already been taken",
-  description: "Doc2Postdoc connects PhD researchers, postdocs and faculty: find people in your field and build your profile. eyewee, an AI helper for research, is in early access for PhD researchers and postdocs.",
+  description: "Doc2Postdoc connects PhD researchers, postdocs and faculty: find people in your field and build your profile. eyewee, an AI helper for research, is in early access for PhD researchers, postdocs and faculty.",
 };
 
 // Only say what works today. Anything switched off in the dashboard is marked "Opening soon" here.
@@ -103,7 +103,6 @@ export default function Home() {
           <span className="lp-wordmark"><Image src="/eyewee-wordmark.svg" alt="eyewee" width={190} height={35} /></span>
           <h2 id="lp-eyewee">You say it. eyewee helps you carry it.</h2>
           <p>Your AI helper for the hard moments in research. It speeds up your work; it never replaces you.</p>
-          <p><strong>eyewee for faculty accounts: Coming soon.</strong></p>
           <div className="lp-grid two">
             {EYEWEE.map(([title, copy]) => (
               <article className="lp-card" key={title}><h3>{title}</h3><p>{copy}</p></article>

@@ -31,7 +31,7 @@ Apply the migrations with `npm run db:push`, only after a "go", together with th
 | --- | --- |
 | `202611270004_batch1_signup_and_verified.sql` | No account without the sign-up form, one role, the Verified rule, accepting Terms v8 and Privacy v7 |
 | `202611270005_batch2_member_id_and_labels.sql` | Smaller public page, "Verified member" label, secure member ID, the eyewee choice |
-| `202611270006_batch3_faculty.sql` | Faculty endorsement and its emails, eyewee off for faculty |
+| `202611270006_batch3_faculty.sql` | Faculty endorsement and its emails (its eyewee-off-for-faculty rule is no longer used by the apps) |
 
 To create an account by hand, insert a complete row into `credential_applications` first.
 
